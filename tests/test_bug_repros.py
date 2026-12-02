@@ -14,10 +14,6 @@ from src.counting.zone_monitor import load_zones
 from src.crowd_counting.csrnet import CSRNet, CSRNetCounter
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-002: load_zones uses case-sensitive zone names while UI and configure_zones use casefold()",
-)
 def test_bug_002_load_zones_rejects_case_insensitive_duplicate_names(tmp_path: Path) -> None:
     config = {
         "zones": [
@@ -30,6 +26,20 @@ def test_bug_002_load_zones_rejects_case_insensitive_duplicate_names(tmp_path: P
 
     with pytest.raises(ValueError, match="unique"):
         load_zones(path)
+
+
+def test_load_zones_allows_distinct_zone_names(tmp_path: Path) -> None:
+    config = {
+        "zones": [
+            {"name": "Zone A", "capacity": 5, "polygon": [[0.0, 0.0], [0.4, 0.0], [0.4, 0.4]]},
+            {"name": "Zone B", "capacity": 6, "polygon": [[0.5, 0.5], [0.9, 0.5], [0.9, 0.9]]},
+        ]
+    }
+    path = tmp_path / "zones_ok.json"
+    path.write_text(json.dumps(config), encoding="utf-8")
+
+    zones = load_zones(path)
+    assert [z.name for z in zones] == ["Zone A", "Zone B"]
 
 
 @pytest.mark.xfail(
@@ -75,3 +85,4 @@ def test_bug_004_csrnet_counter_clamps_negative_density_count(tmp_path: Path) ->
     prediction = counter.predict_rgb(np.zeros((64, 64, 3), dtype=np.uint8))
 
     assert prediction.count >= 0.0
+

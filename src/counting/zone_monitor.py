@@ -46,7 +46,7 @@ def load_zones(config_path: str | Path) -> list[Zone]:
         name = str(entry.get("name", "")).strip()
         points = entry.get("polygon")
         capacity = entry.get("capacity")
-        if not name or name in names:
+        if not name or name.casefold() in names:
             raise ValueError("Every zone needs a unique, non-empty name.")
         if not isinstance(points, list) or len(points) < 3:
             raise ValueError(f"Zone {name!r} needs at least 3 polygon points.")
@@ -59,7 +59,7 @@ def load_zones(config_path: str | Path) -> list[Zone]:
         if abs(cv2.contourArea(contour)) < 1e-6:
             raise ValueError(f"Zone {name!r} polygon must enclose an area.")
         zones.append(Zone(name=name, polygon=polygon, capacity=capacity))
-        names.add(name)
+        names.add(name.casefold())
     return zones
 
 
