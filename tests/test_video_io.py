@@ -30,13 +30,15 @@ def test_open_video_missing_file_raises(tmp_path: Path) -> None:
             pass
 
 
-def test_open_video_rejects_non_video_file(tmp_path: Path) -> None:
+def test_open_video_rejects_non_video_file(tmp_path: Path, capfd: pytest.CaptureFixture[str]) -> None:
+    """Invalid MP4 bytes trigger FFmpeg 'moov atom not found' on stderr; capfd keeps test output clean."""
     fake = tmp_path / "fake.mp4"
     fake.write_bytes(b"this is not a video")
 
     with pytest.raises(ValueError):
         with open_video(fake):
             pass
+    capfd.readouterr()
 
 
 def test_open_writer_creates_parent_folders(tmp_path: Path) -> None:
