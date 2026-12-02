@@ -1,13 +1,18 @@
-# Bug Reports & Known Limitations
+# Bug Reports, Known Limitations & Enhancements
 
-Thư mục này phân loại tách biệt hai nhóm vấn đề đã được xác minh bằng chứng trong dự án:
+Thư mục này phân loại tách biệt ba nhóm vấn đề đã được xác minh bằng chứng trong dự án:
 
-1. **Code / Design Defects (`BUG-*`):** Lỗi phần mềm hoặc giới hạn trong giả định thiết kế khiến kết quả đầu ra sai lệch so với bài toán nghiệp vụ thực tế (ví dụ: vạch đếm cố định theo tọa độ ảnh trên video camera di chuyển).
-2. **Known Model Limitations (`LIM-*`):** Giới hạn bản chất của kiến trúc mô hình AI (ví dụ: Object Detector như YOLO11s suy giảm mạnh khi người quá nhỏ và bị che khuất trong đám đông dày), không phải lỗi lập trình trong code Python. Việc tách riêng `LIM-*` giúp tránh cố gắng "vá code" sai chỗ, đồng thời lý giải vì sao kiến trúc CrowdVision tách biệt hai nhánh YOLO và CSRNet.
+1. **Code Defects (`BUG-*`):** Lỗi lập trình hoặc bất nhất hành vi/tài liệu trong mã nguồn (`src/`, `scripts/`), kèm bài test tái hiện `@pytest.mark.xfail(strict=True)` trong `tests/test_bug_repros.py`.
+2. **Known Limitations (`LIM-*`):** Giới hạn bản chất của mô hình AI hoặc giả định thiết kế của hệ thống, không phải lỗi lập trình Python. Việc tách riêng `LIM-*` giúp tránh cố gắng "vá code" sai chỗ và thể hiện rõ ranh giới sử dụng an toàn của hệ thống.
+3. **Enhancements (`ENH-*`):** Đề xuất cải tiến tính năng hoặc đồng bộ UX giữa UI và CLI, không tính là lỗi.
 
 ## Danh mục hiện có
 
 | Mã | Loại | Tiêu đề | Mức độ (Severity) | Trạng thái | Tệp chi tiết |
 |---|---|---|---|---|---|
-| `BUG-001` | Design / Scope Limitation | Vạch đếm vượt ranh giới cố định theo pixel sai ý nghĩa trên camera di chuyển hoặc video cắt cảnh | High | Open (Accepted Limitation) | [BUG-001-fixed-line-moving-camera.md](./BUG-001-fixed-line-moving-camera.md) |
 | `LIM-001` | Known Model Limitation | YOLO11s (kể cả tiled 320px) đếm thiếu nặng trên ảnh đám đông mật độ dày (ShanghaiTech Part A) | Medium (đã có CSRNet thay thế) | Documented / Mitigated by Architecture | [LIM-001-yolo-dense-crowd-underestimation.md](./LIM-001-yolo-dense-crowd-underestimation.md) |
+| `LIM-002` | Design / Scope Limitation | Vạch đếm vượt ranh giới cố định theo pixel sai ý nghĩa trên camera di chuyển hoặc video cắt cảnh | High (nếu dùng sai ngữ cảnh) | Open (Accepted Design Limitation) | [LIM-002-fixed-line-moving-camera.md](./LIM-002-fixed-line-moving-camera.md) |
+| `BUG-002` | Functional Bug | `load_zones` kiểm tra trùng tên zone phân biệt hoa/thường, bất nhất với UI và `configure_zones.py` | Medium | Open (`XFAIL` tái hiện) | [BUG-002-zone-name-case-sensitivity.md](./BUG-002-zone-name-case-sensitivity.md) |
+| `BUG-003` | Documentation Bug | Docstring `LineCounter.update()` và help text CLI thiếu mô tả đường đếm dọc (`line_x`) | Low | Open (`XFAIL` tái hiện) | [BUG-003-line-counter-vertical-docs-mismatch.md](./BUG-003-line-counter-vertical-docs-mismatch.md) |
+| `BUG-004` | Functional Bug | `CSRNetCounter.predict_rgb()` trả về tổng đếm âm khi density map có giá trị âm | Low | Open (`XFAIL` tái hiện) | [BUG-004-csrnet-unclamped-negative-count.md](./BUG-004-csrnet-unclamped-negative-count.md) |
+| `ENH-001` | Enhancement | Giao diện Streamlit Zone Monitoring chưa cho chỉnh `near_full_ratio` và alert debounce như CLI | Low (Priority) | Open (Backlog) | [ENH-001-ui-zone-thresholds.md](./ENH-001-ui-zone-thresholds.md) |

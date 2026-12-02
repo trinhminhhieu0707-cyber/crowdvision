@@ -61,7 +61,8 @@
 | Rủi ro | Ảnh hưởng | Biện pháp giảm thiểu |
 |---|---|---|
 | **Mô hình AI không xác định / nặng trên CPU** | Test chạy chậm, dễ flaky hoặc phụ thuộc tải weights qua mạng. | Dùng `FakeDetector`, `FakeTracker`, mock `YOLO`/`CSRNetCounter` cho unit & integration test; đánh dấu `@pytest.mark.slow` nếu chạy model thật. |
-| **Camera di chuyển hoặc cắt cảnh đột ngột** | Đường đếm cố định theo tọa độ pixel cho kết quả IN/OUT sai ý nghĩa vật lý. | Ghi nhận thành `BUG-001` (giới hạn thiết kế), khuyến cáo sử dụng camera cố định hoặc cắt đoạn clip liên tục (`--start-second`, `--end-second`). |
+| **Camera di chuyển hoặc cắt cảnh đột ngột** | Đường đếm cố định theo tọa độ pixel cho kết quả IN/OUT sai ý nghĩa vật lý. | Ghi nhận thành `LIM-002` (Design Limitation), khuyến cáo sử dụng camera cố định hoặc cắt đoạn clip liên tục (`--start-second`, `--end-second`). |
 | **Đám đông mật độ dày / che khuất nặng** | YOLO11s đếm thiếu nghiêm trọng (bias âm lớn). | Ghi nhận `LIM-001` (Known Model Limitation) kèm bằng chứng định lượng trên ShanghaiTech Part A; sử dụng nhánh CSRNet độc lập cho đám đông dày. |
 | **Khác biệt OpenCV/FFmpeg giữa Windows và Linux** | Cảnh báo stderr (`moov atom not found`) khi đọc file hỏng; codec MP4. | Dùng `capfd` + docstring ghi chú rõ hành vi OpenCV; kiểm tra trên cả Windows local và Ubuntu CI. |
 | **Widget bên thứ ba (`streamlit-image-coordinates`)** | `AppTest` không mô phỏng được sự kiện click tọa độ trực tiếp lên canvas JS. | Kiểm thử logic `draw_roi_preview`, `load_zones_from_dict` và fallback JSON; ghi rõ giới hạn và đề xuất Playwright cho E2E tương tác chuột. |
+

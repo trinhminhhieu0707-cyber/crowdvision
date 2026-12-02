@@ -53,7 +53,8 @@ class TestCase:
         }
 
 
-PASS_ACTUAL = "Pass trong lần chạy pytest 35/35"
+PASS_ACTUAL = "Pass (pytest Bước 3)"
+XFAIL_ACTUAL = "XFail (tái hiện bug đã mở)"
 PENDING_ACTUAL = "Chưa chạy"
 
 TEST_CASES: list[TestCase] = [
@@ -171,9 +172,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Track 1 đi center_x 180 -> 220; 2. Track 2 đi center_x 220 -> 180",
         test_data="line_x=200, margin=5",
         expected="entered=1, exited=1, total=2, net=0",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_line_counter_vertical_line_rightward_in_leftward_out",
     ),
     TestCase(
         id="TC-LC-10",
@@ -184,9 +185,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Gửi y2=99 -> y2=100 (đúng trên vạch); 2. Kiểm tra counts; 3. Gửi y2=101",
         test_data="line_y=100, margin=0, y2: 99 -> 100 -> 101",
         expected="Ở y2=100: side=0 nên chưa đếm (entered=0); khi y2=101: entered=1",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_line_counter_margin_zero_and_person_standing_exactly_on_line",
     ),
     TestCase(
         id="TC-LC-11",
@@ -197,9 +198,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Frame 1: track 1,2 ở y2=80 và track 3 ở y2=120; 2. Frame 2: track 1,2 ở y2=120 và track 3 ở y2=80",
         test_data="3 tracks đồng thời vượt vạch ở Frame 2",
         expected="entered=2, exited=1, total=3",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_line_counter_multiple_people_crossing_simultaneously",
     ),
     TestCase(
         id="TC-LC-12",
@@ -210,9 +211,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Frame 1 có track 1 ở y2=80; 2. Gửi 3 frame rỗng -> gửi track 1 ở y2=120 (giữ); 3. Lặp lại với 4 frame rỗng (quên)",
         test_data="max_idle_frames=3, vắng 3 frame vs 4 frame",
         expected="Vắng 3 frame: còn nhớ nên entered=1; vắng 4 frame: đã quên nên entered=0",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_line_counter_exact_idle_boundary",
     ),
     TestCase(
         id="TC-LC-13",
@@ -223,9 +224,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi LineCounter với (None, None), (line_y=10, line_x=10), (line_y=-1), (line_x=-5), (line_y=10, crossing_margin=-1)",
         test_data="Các tổ hợp tham số không hợp lệ",
         expected="Tất cả đều raise ValueError với thông báo rõ ràng",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_line_counter_rejects_invalid_init_args",
     ),
 
     # --- Flow Video (src/counting/flow_video.py) ---
@@ -264,9 +265,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi process_flow_video với line_x=64, start_second=0.5, end_second=1.5",
         test_data="20 frames @10 FPS, line_x=64, start=0.5s, end=1.5s",
         expected="Chỉ xử lý phân đoạn frame [5..15], tính đúng IN/OUT theo trục X",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_flow_video_vertical_line_with_time_segment",
     ),
     TestCase(
         id="TC-FV-04",
@@ -277,9 +278,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi process_flow_video với start_second=-1, start_second>=end_second, start_second vượt tổng thời lượng, line_x=width, video 0 frame",
         test_data="width=128, line_x=128; start=-1; start=1.0, end=0.5; video 0 frame",
         expected="Raise ValueError rõ ràng và không tạo output",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_flow_video_rejects_invalid_line_or_time_range; test_flow_video_rejects_zero_frame_video",
     ),
 
     # --- Zone Monitor (src/counting/zone_monitor.py) ---
@@ -305,9 +306,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi assign_tracks với track có footpoint (50, 50) trên cạnh và (51, 50) ngoài cạnh",
         test_data="width=101, height=101, footpoint=(50, 50) vs (51, 50)",
         expected="Track tại (50, 50) thuộc zone; track tại (51, 50) không thuộc zone",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_assign_tracks_counts_point_on_polygon_edge_as_inside",
     ),
     TestCase(
         id="TC-ZM-03",
@@ -331,9 +332,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi load_zones lần lượt với từng trường hợp JSON sai",
         test_data="capacity=0; capacity=True; x=1.2; x=-0.1; polygon 3 điểm thẳng hàng; tên trùng; thiếu key 'zones'",
         expected="Tất cả trường hợp đều raise ValueError (hoặc JSONDecodeError nếu JSON hỏng cú pháp)",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_load_zones_rejects_invalid_configs; test_load_zones_rejects_malformed_json",
     ),
     TestCase(
         id="TC-ZM-05",
@@ -344,9 +345,9 @@ TEST_CASES: list[TestCase] = [
         steps="Chạy process_zone_video với near_full_ratio=0.8 và lặp lại với near_full_ratio=0.9 (counts=[8, 9, 10, 11])",
         test_data="capacity=10; ratio=0.8 -> [7,8,10,11]; ratio=0.9 -> [8,9,10,11]",
         expected="Với 0.8: [normal, near_full, near_full, over_capacity]; với 0.9: [normal, near_full, near_full, over_capacity]",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_zone_status_boundaries_for_near_full_ratios",
     ),
     TestCase(
         id="TC-ZM-06",
@@ -409,9 +410,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi process_zone_video với zones=[], near_full_ratio=0, near_full_ratio=1.1, alert_min_seconds=-0.1, alert_clear_seconds=-0.1",
         test_data="zones=[], near_full_ratio in {0, 1.1}, alert_* < 0",
         expected="Tất cả đều raise ValueError",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_counting_validation.py::test_process_zone_video_validates_arguments",
     ),
 
     # --- Detection & Tiling (src/detection/) ---
@@ -489,9 +490,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Init với conf=-0.1, conf=1.1, iou=-0.1, image_size=0; 2. Init với weights thiếu 'person'; 3. Gọi detect(None) và detect(empty)",
         test_data="conf=-0.1/1.1, iou=-0.1, imgsz=0, names={0:'car'}, image=empty",
         expected="Raise ValueError rõ ràng cho từng trường hợp",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_detection_tracking_unit.py::test_person_detector_validates_init_params; test_person_detector_detects_with_non_zero_person_class_id; test_person_detector_handles_missing_person_class_empty_boxes_and_bad_image",
     ),
     TestCase(
         id="TC-DT-07",
@@ -556,9 +557,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Init với tham số ngoài biên; 2. Gọi track(None) và track(np.empty((0,0,3)))",
         test_data="low_confidence_threshold=-0.1 / 1.2, frame=empty",
         expected="Raise ValueError rõ ràng",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_detection_tracking_unit.py::test_person_tracker_validates_init_params; test_person_tracker_handles_missing_class_none_ids_and_bad_frame",
     ),
     TestCase(
         id="TC-TR-05",
@@ -569,9 +570,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi process_tracking_video(tracker, short_video, out_path)",
         test_data="5 frames @10 FPS",
         expected="processed_frames=5, tracker.reset_calls=1, out_path tồn tại > 0 bytes",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_detection_tracking_unit.py::test_process_tracking_video_resets_tracker_and_writes_mp4",
     ),
 
     # --- Video I/O (src/video_io.py) ---
@@ -664,9 +665,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Lưu state_dict của CSRNet bọc trong {'state_dict': {'module.k': v}}; 2. Khởi tạo CSRNetCounter trên CPU và chạy predict_rgb",
         test_data="Tensor/ảnh RGB 64x64x3, checkpoint .pth.tar giả",
         expected="Output density_map có shape (8, 8) và predict_rgb trả về CrowdPrediction hợp lệ",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_crowd_counting.py::test_csrnet_forward_downsamples_by_8; test_csrnet_counter_loads_prefixed_and_raw_checkpoints; test_csrnet_counter_predict_reads_image_file",
     ),
     TestCase(
         id="TC-CC-04",
@@ -677,9 +678,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Init với path không tồn tại và file lưu list[]; 2. Gọi predict_rgb với ảnh grayscale 2D, ảnh 4 kênh RGBA, ảnh rỗng",
         test_data="missing.pth.tar; invalid checkpoint; shape (32,32), (32,32,4), empty",
         expected="Raise FileNotFoundError cho file thiếu và ValueError cho checkpoint/ảnh sai",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_crowd_counting.py::test_csrnet_counter_rejects_missing_or_invalid_checkpoint; test_csrnet_counter_rejects_invalid_rgb_images",
     ),
     TestCase(
         id="TC-CC-05",
@@ -690,9 +691,9 @@ TEST_CASES: list[TestCase] = [
         steps="1. Gọi density_heatmap, overlay_density, find_dense_regions, draw_dense_regions; 2. Thử alpha=-0.1, grid_rows=0",
         test_data="density_map chứa NaN/-1/+5; alpha=-0.1; grid_rows=0",
         expected="Không sinh NaN/crash; top_k xếp hạng giảm dần; tham số lỗi raise ValueError",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_crowd_counting.py::test_density_heatmap_and_overlay_handle_nan_negative_and_zero; test_overlay_density_validates_alpha; test_find_dense_regions_ranks_top_k_and_handles_fine_grid; test_find_dense_regions_validates_positive_params; test_draw_dense_regions_and_annotate_density_frame",
     ),
 
     # --- CLI Scripts, Evaluation & Metric Regression (scripts/, outputs/) ---
@@ -705,9 +706,9 @@ TEST_CASES: list[TestCase] = [
         steps="Chạy CLI (subprocess/main) với --input missing, --confidence 1.5, --line-y -5, --start-second 5 --end-second 2",
         test_data="--confidence 1.5; --line-y -5; --start-second 5 --end-second 2",
         expected="Thoát với mã lỗi khác 0 và thông điệp lỗi rõ ràng",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_cli.py::test_cli_subprocess_exits_nonzero_on_invalid_inputs",
     ),
     TestCase(
         id="TC-CL-02",
@@ -718,9 +719,9 @@ TEST_CASES: list[TestCase] = [
         steps="Gọi main() với sys.argv trỏ tới dữ liệu tạm trong tmp_path",
         test_data="Ảnh 64x64, video 5 frame, zones.json hợp lệ",
         expected="Hoàn thành không lỗi và tạo đủ file ảnh/video/CSV/alert đầu ra",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_cli.py::test_detect_image_cli_main_and_error_cases; test_detect_and_track_video_cli_main; test_count_line_crossing_and_monitor_zones_cli_main; test_analyze_crowd_density_cli_image_and_video",
     ),
     TestCase(
         id="TC-EV-01",
@@ -731,22 +732,22 @@ TEST_CASES: list[TestCase] = [
         steps="1. Tính MAE, RMSE, bias, throughput trên 3 mẫu; 2. Phân nhóm density; 3. Đọc file .mat có 4 điểm",
         test_data="GT=[10, 250, 600], Pred=[12, 240, 580] -> errors=[+2, -10, -20]",
         expected="MAE=32/3=10.6667, RMSE=sqrt((4+100+400)/3)=12.9615, bias=-28/3=-9.3333; .mat trả về 4",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_evaluation_metrics.py::test_metric_summary_matches_hand_calculated_values; test_density_groups_bins_and_computes_per_model_errors; test_ground_truth_count_reads_shanghaitech_mat_and_rejects_bad_format",
     ),
     TestCase(
         id="TC-RG-01",
         module="Regression",
-        description="Kiểm soát ngưỡng chất lượng (regression guard) trên outputs/csrnet/metrics.json và outputs/frame_evaluation_tiled/frame_metrics.json",
+        description="Report integrity guard & đối chiếu chéo trên outputs/csrnet/metrics.json và outputs/frame_evaluation_tiled/frame_metrics.json",
         technique="Regression",
         precondition="Tồn tại 2 file JSON kết quả đánh giá trên 182 ảnh ShanghaiTech Part A test",
-        steps="Đọc JSON và kiểm tra images==182, CSRNet MAE <= 70.0, CSRNet RMSE <= 110.0, YOLO bias < 0",
+        steps="Đọc JSON và kiểm tra images==182, CSRNet MAE <= 70.0, CSRNet RMSE <= 110.0, YOLO bias < 0, MAE <= 420.0, và đối chiếu chéo CSRNet giữa 2 file",
         test_data="Baseline thật: CSRNet MAE=66.94, RMSE=107.15; YOLO MAE=408.49",
-        expected="Các chỉ số nằm trong ngưỡng an toàn đã khóa, phát hiện ngay nếu bị suy giảm",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        expected="Các chỉ số nằm trong ngưỡng an toàn đã khóa, khớp nhau giữa 2 báo cáo",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_evaluation_metrics.py::test_report_integrity_guard_saved_evaluation_thresholds; test_report_integrity_guard_cross_checks_csrnet_metrics",
     ),
 
     # --- Property-Based Testing (hypothesis) ---
@@ -759,9 +760,9 @@ TEST_CASES: list[TestCase] = [
         steps="Sinh ngẫu nhiên line_y/line_x, margin và chuỗi TrackedPerson qua nhiều frame",
         test_data="Dữ liệu sinh ngẫu nhiên bởi Hypothesis",
         expected="Mọi bất biến đều đúng qua hàng trăm mẫu ngẫu nhiên",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_property_invariants.py::test_line_counter_invariants_across_arbitrary_trajectories",
     ),
     TestCase(
         id="TC-PR-02",
@@ -772,9 +773,50 @@ TEST_CASES: list[TestCase] = [
         steps="Sinh ngẫu nhiên danh sách Zone hợp lệ (có thể chồng lấn) và danh sách TrackedPerson",
         test_data="Dữ liệu sinh ngẫu nhiên bởi Hypothesis",
         expected="Giao các tập occupants từng cặp zone là rỗng; sum(len) <= len(unique_ids)",
-        actual=PENDING_ACTUAL,
-        status="Chưa chạy",
-        automated_test="Sẽ viết ở Bước 3",
+        actual=PASS_ACTUAL,
+        status="Pass",
+        automated_test="tests/test_property_invariants.py::test_assign_tracks_disjoint_and_bounded_by_unique_ids",
+    ),
+
+    # --- Known Bug Reproductions (xfail) ---
+    TestCase(
+        id="TC-BG-01",
+        module="ZoneMonitor (BUG-002)",
+        description="Tái hiện BUG-002: load_zones cần từ chối tên zone trùng không phân biệt hoa/thường giống UI",
+        technique="Error Guessing",
+        precondition="File zones.json có hai vùng 'Zone A' và 'zone a'",
+        steps="Gọi load_zones(path) và kỳ vọng ValueError",
+        test_data="names=['Zone A', 'zone a']",
+        expected="Raise ValueError (nhất quán với .casefold() ở UI)",
+        actual=XFAIL_ACTUAL,
+        status="XFail",
+        automated_test="tests/test_bug_repros.py::test_bug_002_load_zones_rejects_case_insensitive_duplicate_names",
+    ),
+    TestCase(
+        id="TC-BG-02",
+        module="Documentation (BUG-003)",
+        description="Tái hiện BUG-003: Docstring LineCounter.update() và CLI description cần mô tả cả đường dọc line_x",
+        technique="Error Guessing",
+        precondition="Không",
+        steps="Kiểm tra LineCounter.update.__doc__ và description của count_line_crossing.parse_args()",
+        test_data="Docstring & CLI help string",
+        expected="Có đề cập chế độ đường dọc (vertical / rightward)",
+        actual=XFAIL_ACTUAL,
+        status="XFail",
+        automated_test="tests/test_bug_repros.py::test_bug_003_line_counter_and_cli_docs_describe_vertical_line",
+    ),
+    TestCase(
+        id="TC-BG-03",
+        module="CrowdCounting (BUG-004)",
+        description="Tái hiện BUG-004: CSRNetCounter.predict_rgb() không được trả về count âm khi density map âm",
+        technique="Boundary Value",
+        precondition="Checkpoint CSRNet có output_layer.bias = -1.0 và weight = 0",
+        steps="Gọi counter.predict_rgb(ảnh 64x64)",
+        test_data="output_layer.bias=-1.0",
+        expected="prediction.count >= 0.0",
+        actual=XFAIL_ACTUAL,
+        status="XFail",
+        automated_test="tests/test_bug_repros.py::test_bug_004_csrnet_counter_clamps_negative_density_count",
     ),
 
     # --- Streamlit UI (app.py, src/ui/) ---
@@ -835,6 +877,7 @@ def _escape_md(text: str) -> str:
 def write_markdown(cases: list[TestCase]) -> None:
     total = len(cases)
     automated_now = sum(1 for c in cases if c.status == "Pass")
+    xfailed = sum(1 for c in cases if c.status == "XFail")
     pending = sum(1 for c in cases if c.status == "Chưa chạy")
     failed = sum(1 for c in cases if c.status == "Fail")
 
@@ -845,8 +888,9 @@ def write_markdown(cases: list[TestCase]) -> None:
         "",
         "## Tổng quan",
         f"- **Tổng số test case:** {total}",
-        f"- **Đã tự động hóa & chạy thật (Pass):** {automated_now} test case (ánh xạ tới 35 hàm pytest hiện có)",
-        f"- **Chưa thực thi (dành cho Bước 3 & Bước 4):** {pending} test case",
+        f"- **Đã tự động hóa & chạy thật (Pass):** {automated_now} test case",
+        f"- **Tái hiện bug đã mở (XFail):** {xfailed} test case (`BUG-002`, `BUG-003`, `BUG-004`)",
+        f"- **Chưa thực thi (dành cho Bước 4 - UI):** {pending} test case",
         f"- **Fail:** {failed}",
         "",
         "## Danh sách chi tiết",

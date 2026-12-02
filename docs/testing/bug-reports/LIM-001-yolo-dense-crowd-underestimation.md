@@ -32,3 +32,4 @@
   - `outputs/frame_evaluation_tiled/comparison_examples/IMG_117_comparison.jpg`, `IMG_150_comparison.jpg`, `IMG_165_comparison.jpg`, `IMG_36_comparison.jpg`, `IMG_8_comparison.jpg`, `IMG_90_comparison.jpg`
   - `outputs/csrnet/metrics.json`
 - **Trạng thái:** Documented — Mitigated by Architecture (giữ YOLO + ByteTrack cho mật độ thấp/trung bình cần tracking; dùng CSRNet độc lập cho đám đông dày).
+
