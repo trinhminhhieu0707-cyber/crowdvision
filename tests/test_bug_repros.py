@@ -56,10 +56,6 @@ def test_bug_003_line_counter_and_cli_docs_describe_vertical_line(
     assert "horizontal or vertical" in help_text
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-004: CSRNetCounter.predict_rgb returns unclamped negative sum when density map is negative",
-)
 def test_bug_004_csrnet_counter_clamps_negative_density_count(tmp_path: Path) -> None:
     model = CSRNet()
     with torch.no_grad():

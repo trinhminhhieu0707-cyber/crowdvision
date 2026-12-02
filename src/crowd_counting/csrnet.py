@@ -87,7 +87,7 @@ class CSRNetCounter:
         std = torch.tensor([.229, .224, .225])[:, None, None]
         x = ((x - mean) / std).unsqueeze(0).to(self.device)
         density = self.model(x).squeeze(0).squeeze(0).float().cpu().numpy()
-        return CrowdPrediction(float(density.sum()), density, rgb.copy())
+        return CrowdPrediction(max(0.0, float(density.sum())), density, rgb.copy())
 
     def predict(self, image_path: str | Path) -> CrowdPrediction:
         with Image.open(image_path) as image:

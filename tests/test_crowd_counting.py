@@ -45,7 +45,7 @@ def test_csrnet_counter_loads_prefixed_and_raw_checkpoints(tmp_path: Path, csrne
 
     assert isinstance(prediction, CrowdPrediction)
     assert prediction.density_map.shape == (8, 8)
-    assert prediction.count == pytest.approx(float(prediction.density_map.sum()))
+    assert prediction.count == pytest.approx(max(0.0, float(prediction.density_map.sum())))
     assert np.array_equal(prediction.image_rgb, rgb)
 
     raw_path = tmp_path / "raw_state.pth"
@@ -161,3 +161,4 @@ def test_draw_dense_regions_and_annotate_density_frame() -> None:
 
     assert with_regions.shape == image.shape and not np.array_equal(with_regions, image)
     assert annotated.shape == image.shape and not np.array_equal(annotated, image)
+
