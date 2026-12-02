@@ -20,4 +20,5 @@
   - `src/counting/zone_monitor.py`: `names: set[str] = set()`, `if not name or name in names:`.
   - `src/ui/zone_monitoring.py`: `zone["name"].casefold() == name.casefold()`.
   - Test `test_bug_002_load_zones_rejects_case_insensitive_duplicate_names` trạng thái `XFAIL`.
-- **Trạng thái:** Open (Chờ xác nhận sửa).
+- **Trạng thái:** Fixed (commit `2795d3f`, đã bỏ `xfail`, test `test_bug_002_load_zones_rejects_case_insensitive_duplicate_names` và `test_load_zones_allows_distinct_zone_names` pass).
+

@@ -18,4 +18,5 @@
 - **Bằng chứng:**
   - `src/crowd_counting/csrnet.py`: `return CrowdPrediction(float(density.sum()), density, rgb.copy())`.
   - Test `test_bug_004_csrnet_counter_clamps_negative_density_count` trạng thái `XFAIL`.
-- **Trạng thái:** Open (Chờ xác nhận sửa).
+- **Trạng thái:** Fixed (commit `b8f7509`, đã bỏ `xfail`, test `test_bug_004_csrnet_counter_clamps_negative_density_count` pass).
+

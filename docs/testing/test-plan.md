@@ -21,7 +21,7 @@
 
 ### Ngoài phạm vi (Out of Scope)
 - Huấn luyện lại hoặc tinh chỉnh trọng số mô hình (YOLO11s, CSRNet) trên tập dữ liệu mới.
-- Kiểm thử tương tác kéo-thả chuột thời gian thực trên component bên thứ ba `streamlit-image-coordinates` (chỉ kiểm thử logic dữ liệu ROI và fallback JSON; UI canvas tương tác sẽ được đề xuất kiểm thử E2E bằng Playwright nếu cần).
+- Kiểm thử tương tác click tọa độ chuột trên component bên thứ ba `streamlit-image-coordinates` (nằm ngoài phạm vi tự động hóa trong repo; `AppTest` không giả lập được sự kiện JS trên custom component nên chỉ kiểm thử logic `draw_roi_preview`, `load_zones_from_dict` và luồng fallback JSON; không cài Playwright trong repo mà đề xuất như hướng mở rộng E2E nếu cần sau này).
 - Kiểm thử hiệu năng tải lớn (load/stress testing) với luồng RTSP nhiều camera đồng thời.
 - `scripts/configure_zones.py` phần cửa sổ OpenCV GUI (`cv2.imshow` / `cv2.setMouseCallback`) cần thao tác tương tác màn hình thủ công.
 

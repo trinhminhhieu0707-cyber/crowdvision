@@ -25,3 +25,4 @@
   - `outputs/reports/phase7b_linecrosser_review.md` (mục *Observations* và *Important interpretation*).
   - `outputs/videos/linecrosser_flow_full.mp4`.
 - **Trạng thái:** Open — Accepted Design Limitation.
+

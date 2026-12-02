@@ -19,4 +19,5 @@
 - **Bằng chứng:**
   - `src/counting/line_counter.py` (dòng 60–61) và `scripts/count_line_crossing.py` (dòng 16).
   - Test `test_bug_003_line_counter_and_cli_docs_describe_vertical_line` trạng thái `XFAIL`.
-- **Trạng thái:** Open (Chờ xác nhận sửa).
+- **Trạng thái:** Fixed (commit `07406d2`, đã bỏ `xfail`, test `test_bug_003_line_counter_and_cli_docs_describe_vertical_line` pass).
+

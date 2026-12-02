@@ -10,3 +10,4 @@
   - Thêm các widget cấu hình (`st.slider` / `st.number_input`) trên giao diện Zone Monitoring để đạt tính đồng nhất chức năng (feature parity) với CLI.
 - **Priority:** Low
 - **Trạng thái:** Open — Enhancement Backlog (Không phải bug).
+
