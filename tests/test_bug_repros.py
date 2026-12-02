@@ -42,28 +42,18 @@ def test_load_zones_allows_distinct_zone_names(tmp_path: Path) -> None:
     assert [z.name for z in zones] == ["Zone A", "Zone B"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG-003: LineCounter.update docstring and count_line_crossing CLI description omit vertical line_x",
-)
 def test_bug_003_line_counter_and_cli_docs_describe_vertical_line(
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     doc = (LineCounter.update.__doc__ or "").lower()
-    assert "vertical" in doc or "rightward" in doc
+    assert "vertical" in doc and "rightward" in doc and "leftward" in doc
 
-    captured: dict[str, str] = {}
-    orig_parse = count_line_crossing.argparse.ArgumentParser
-
-    class _InspectParser(orig_parse):
-        def __init__(self, *args, **kwargs) -> None:
-            captured["description"] = str(kwargs.get("description", ""))
-            super().__init__(*args, **kwargs)
-
-    monkeypatch.setattr(count_line_crossing.argparse, "ArgumentParser", _InspectParser)
-    monkeypatch.setattr(sys, "argv", ["count_line_crossing.py", "--input", "x.mp4", "--line-x", "10"])
-    count_line_crossing.parse_args()
-    assert "vertical" in captured.get("description", "").lower()
+    monkeypatch.setattr(sys, "argv", ["count_line_crossing.py", "--help"])
+    with pytest.raises(SystemExit):
+        count_line_crossing.parse_args()
+    help_text = capsys.readouterr().out.lower()
+    assert "horizontal or vertical" in help_text
 
 
 @pytest.mark.xfail(

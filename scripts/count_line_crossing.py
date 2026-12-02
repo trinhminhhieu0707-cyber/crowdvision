@@ -13,7 +13,7 @@ from src.tracking import PersonTracker
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Count people crossing a horizontal line in one video.")
+    parser = argparse.ArgumentParser(description="Count people crossing a horizontal or vertical line in one video.")
     parser.add_argument("--input", type=Path, required=True, help="Path to an input video.")
     line_group = parser.add_mutually_exclusive_group(required=True)
     line_group.add_argument("--line-y", type=int, help="Horizontal line position in pixels from the top.")

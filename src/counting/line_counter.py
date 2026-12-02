@@ -58,7 +58,7 @@ class LineCounter:
         return CrossingCounts(entered=self._entered, exited=self._exited)
 
     def update(self, tracks: list[TrackedPerson]) -> CrossingCounts:
-        """Updates counts from active tracks; downward is IN and upward is OUT."""
+        """Updates counts from active tracks; downward (horizontal) / rightward (vertical) is IN, upward / leftward is OUT."""
 
         self._frame_index += 1
         for track in tracks:
