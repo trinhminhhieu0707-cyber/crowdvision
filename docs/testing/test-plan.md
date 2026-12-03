@@ -66,3 +66,15 @@
 | **Khác biệt OpenCV/FFmpeg giữa Windows và Linux** | Cảnh báo stderr (`moov atom not found`) khi đọc file hỏng; codec MP4. | Dùng `capfd` + docstring ghi chú rõ hành vi OpenCV; kiểm tra trên cả Windows local và Ubuntu CI. |
 | **Widget bên thứ ba (`streamlit-image-coordinates`)** | `AppTest` không mô phỏng được sự kiện click tọa độ trực tiếp lên canvas JS. | Kiểm thử logic `draw_roi_preview`, `load_zones_from_dict` và fallback JSON; ghi rõ giới hạn và đề xuất Playwright cho E2E tương tác chuột. |
 
+## 7. Nguồn của kết quả mong đợi (Test Oracle)
+- Kết quả mong đợi trong các test case và bài test tự động được đối chiếu từ ba nguồn theo thứ tự ưu tiên:
+  1. Đặc tả hành vi theo từng Phase trong `README.md` (ví dụ: chiều IN/OUT của `line_y`/`line_x`, quy tắc footpoint, zone đầu tiên thắng khi chồng lấn, ngưỡng `near_full` mặc định 80%).
+  2. Docstring và mô tả tham số trong mã nguồn (`src/`, `scripts/`).
+  3. Logic kiểm tra hợp lệ (validation) hiện có trong code.
+- **Lưu ý trung thực (Characterization Testing):** Với những chi tiết chưa được đặc tả riêng trong `README.md` mà chỉ tồn tại dưới dạng cài đặt trong code (ví dụ: thứ tự chạy `_forget_idle_tracks()` ở cuối `LineCounter.update()` hay thông báo lỗi cụ thể của từng hàm), bài test đóng vai trò mô tả hành vi hiện tại (*characterization test*) để chống hồi quy ngoài ý muốn và có thể cần cập nhật lại nếu đặc tả nghiệp vụ chính thức thay đổi.
+
+## 8. Chưa phủ (Uncovered Scope)
+- **Kiểm thử thủ công / exploratory trên giao diện:** Chưa thực hiện phiên kiểm thử khám phá (exploratory testing) có ghi nhận kết quả cho các luồng tương tác trình duyệt thực tế (ngoài bộ chụp demo `docs/media/make_demo.py`).
+- **Kiểm thử tự động với model thật ngoài `@pytest.mark.slow`:** Toàn bộ 135 test chạy nhanh đều dùng `FakeDetector`, `FakeTracker` hoặc checkpoint `CSRNet` tổng hợp; độ chính xác của mô hình thật trên dữ liệu thực tế chỉ được kiểm chứng qua đánh giá ShanghaiTech Part A (`outputs/`) và 1 test `@pytest.mark.slow` mặc định skip khi thiếu dataset.
+- **Thao tác click chuột vẽ polygon ROI:** Chưa phủ tương tác click/kéo trên widget JS `streamlit-image-coordinates` ở trang Zone Monitoring cũng như cửa sổ OpenCV GUI của `scripts/configure_zones.py`.
+
