@@ -139,7 +139,7 @@ def test_ui_evaluation_reports_empty_populated_and_clear() -> None:
 
 
 @pytest.mark.integration
-def test_ui_image_analysis_and_model_comparison_with_mocked_models(
+def test_ui_image_analysis_and_model_comparison_with_fake_models(
     monkeypatch: pytest.MonkeyPatch,
     fake_detector_factory: Callable[..., object],
 ) -> None:
@@ -192,7 +192,7 @@ def test_ui_handles_corrupt_image_and_model_runtime_error_gracefully(
     monkeypatch.setattr(st, "file_uploader", lambda *_a, **_kw: good_upload)
 
     def _boom(*_a, **_kw):
-        raise RuntimeError("mock model failure")
+        raise RuntimeError("stub model failure")
 
     monkeypatch.setattr("src.ui.image_analysis.get_detector", _boom)
     at2 = AppTest.from_file(APP_PATH, default_timeout=20).run()
@@ -200,7 +200,7 @@ def test_ui_handles_corrupt_image_and_model_runtime_error_gracefully(
     at2.button[0].click().run()
     assert not at2.exception
     assert len(at2.error) == 1
-    assert "mock model failure" in at2.error[0].value
+    assert "stub model failure" in at2.error[0].value
 
 
 @pytest.mark.integration

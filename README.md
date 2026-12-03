@@ -69,7 +69,7 @@ python -m pytest -m "not slow" --cov=src --cov-report=term-missing
 
 - **Test structure (`tests/` — 19 test files):** unit tests for detection/tiling, tracking, line crossing, zone monitoring, CSRNet/density analysis, shared `video_io`, CLI integration (`@pytest.mark.integration`), Hypothesis property-based invariants, evaluation metric verification & report integrity guards, bug regression tests, and headless Streamlit UI tests (`streamlit.testing.v1.AppTest`).
 - **Verified local run (`-m "not slow"`):** **135 passed, 1 skipped** (`@pytest.mark.slow` requires local ShanghaiTech dataset).
-- **Code coverage (`src/`):** **93%** overall (1,379 statements, 96 missed) using fake/mocked YOLO & CSRNet models and synthetic OpenCV inputs; core non-UI modules reach **93%–100%** and `src/ui/` reaches **85%**.
+- **Code coverage (`src/`):** **93%** overall (1,379 statements, 96 missed) using fake/stub YOLO & CSRNet models and synthetic OpenCV inputs; core non-UI modules reach **93%–100%** and `src/ui/` reaches **85%**.
 - **QA Documentation:**
   - [Test Plan](docs/testing/test-plan.md)
   - [Test Cases (Markdown)](docs/testing/test-cases.md) · [Test Cases (Excel CSV, utf-8-sig)](docs/testing/test-cases.csv)

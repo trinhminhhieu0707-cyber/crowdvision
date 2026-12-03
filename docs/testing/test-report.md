@@ -2,7 +2,7 @@
 
 - **Ngày thực thi:** 2026-12-03
 - **Môi trường:** Windows 11, Python 3.12.9 (`.venv`), `pytest 8.4.2`, `pytest-cov 6.3.0`, `hypothesis 6.170.27`, `streamlit 1.65.0`
-- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **19** tệp test (`tests/test_*.py`, bao gồm **8** test giao diện Streamlit `AppTest` với model giả lập); test `@pytest.mark.slow` mặc định bỏ qua do không có tập ShanghaiTech cục bộ.
+- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **19** tệp test (`tests/test_*.py`, bao gồm **8** test giao diện Streamlit `AppTest` với model fake/stub); test `@pytest.mark.slow` mặc định bỏ qua do không có tập ShanghaiTech cục bộ.
 
 ---
 

@@ -29,10 +29,10 @@
 
 | Cấp độ / Loại kiểm thử | Mục tiêu & Cách tiếp cận | Công cụ / Kỹ thuật |
 |---|---|---|
-| **Unit Testing** | Kiểm tra từng hàm/lớp độc lập (`LineCounter`, `assign_tracks`, `load_zones`, `_merge_detections`, `CSRNet`, `metric_summary`). Dùng fake/stub cho YOLO và CSRNet để chạy nhanh, không cần GPU hay tải weights. | `pytest`, `unittest.mock` / `pytest-mock`, Boundary Value, Equivalence Partitioning, State Transition, Error Guessing |
+| **Unit Testing** | Kiểm tra từng hàm/lớp độc lập (`LineCounter`, `assign_tracks`, `load_zones`, `_merge_detections`, `CSRNet`, `metric_summary`). Dùng fake/stub cho YOLO và CSRNet để chạy nhanh, không cần GPU hay tải weights. | `pytest`, `monkeypatch` (fake/stub classes), Boundary Value, Equivalence Partitioning, State Transition, Error Guessing |
 | **Property-Based Testing** | Kiểm chứng bất biến toán học trên dữ liệu ngẫu nhiên (số đếm không âm, `total = IN + OUT`, mỗi `Track ID` thuộc tối đa 1 zone/frame). | `hypothesis` |
 | **Integration Testing** | Kiểm tra luồng đọc video -> tracking/detection -> ghi video/CSV/alert bằng video MP4 tổng hợp ngắn (`cv2.VideoWriter` trong `tmp_path`) và CLI subprocess/main với stub model. | `pytest` (`@pytest.mark.integration`), `tmp_path` |
-| **UI Testing** | Khởi chạy Streamlit bằng headless test harness (`AppTest`), chuyển trang, kiểm tra trạng thái rỗng/có dữ liệu của `Evaluation & Reports`, mô phỏng upload và mock model. | `streamlit.testing.v1.AppTest` |
+| **UI Testing** | Khởi chạy Streamlit bằng headless test harness (`AppTest`), chuyển trang, kiểm tra trạng thái rỗng/có dữ liệu của `Evaluation & Reports`, mô phỏng upload và fake/stub model. | `streamlit.testing.v1.AppTest` |
 | **Model Evaluation & Regression** | Xác minh công thức MAE/RMSE/bias bằng đáp án tính tay và đặt ngưỡng kiểm soát suy giảm chất lượng trên báo cáo ShanghaiTech Part A test đã lưu. | `pytest`, `outputs/csrnet/metrics.json`, `outputs/frame_evaluation_tiled/frame_metrics.json` |
 | **Slow / Real-Model Tests** | Các test cần tải trọng số YOLO/CSRNet thật hoặc dữ liệu lớn (nếu có) phải gắn `@pytest.mark.slow` và mặc định bỏ qua trong CI (`-m "not slow"`). | `pytest` marker `slow` |
 
@@ -40,7 +40,7 @@
 - **Hệ điều hành:** Windows 11 (môi trường phát triển cục bộ) và Ubuntu Linux (GitHub Actions CI).
 - **Python:** 3.11 và 3.12 (hiện tại cục bộ dùng Python 3.12.9 trong `.venv`).
 - **Thư viện chính:** `requirements.txt` (`ultralytics`, `opencv-python`, `numpy`, `torch`, `scipy`, `streamlit`, `streamlit-image-coordinates`).
-- **Thư viện kiểm thử:** `requirements-dev.txt` (`pytest`, `pytest-cov`, `pytest-mock`, `hypothesis`, `ruff`).
+- **Thư viện kiểm thử:** `requirements-dev.txt` (`pytest`, `pytest-cov`, `hypothesis`, `ruff`).
 - **Phần cứng:** CPU-only cho toàn bộ unit/integration/UI test nhanh; không yêu cầu GPU trong CI.
 
 ## 5. Tiêu chí vào / ra (Entry & Exit Criteria)
@@ -60,7 +60,7 @@
 
 | Rủi ro | Ảnh hưởng | Biện pháp giảm thiểu |
 |---|---|---|
-| **Mô hình AI không xác định / nặng trên CPU** | Test chạy chậm, dễ flaky hoặc phụ thuộc tải weights qua mạng. | Dùng `FakeDetector`, `FakeTracker`, mock `YOLO`/`CSRNetCounter` cho unit & integration test; đánh dấu `@pytest.mark.slow` nếu chạy model thật. |
+| **Mô hình AI không xác định / nặng trên CPU** | Test chạy chậm, dễ flaky hoặc phụ thuộc tải weights qua mạng. | Dùng `FakeDetector`, `FakeTracker`, fake/stub `YOLO`/`CSRNetCounter` cho unit & integration test; đánh dấu `@pytest.mark.slow` nếu chạy model thật. |
 | **Camera di chuyển hoặc cắt cảnh đột ngột** | Đường đếm cố định theo tọa độ pixel cho kết quả IN/OUT sai ý nghĩa vật lý. | Ghi nhận thành `LIM-002` (Design Limitation), khuyến cáo sử dụng camera cố định hoặc cắt đoạn clip liên tục (`--start-second`, `--end-second`). |
 | **Đám đông mật độ dày / che khuất nặng** | YOLO11s đếm thiếu nghiêm trọng (bias âm lớn). | Ghi nhận `LIM-001` (Known Model Limitation) kèm bằng chứng định lượng trên ShanghaiTech Part A; sử dụng nhánh CSRNet độc lập cho đám đông dày. |
 | **Khác biệt OpenCV/FFmpeg giữa Windows và Linux** | Cảnh báo stderr (`moov atom not found`) khi đọc file hỏng; codec MP4. | Dùng `capfd` + docstring ghi chú rõ hành vi OpenCV; kiểm tra trên cả Windows local và Ubuntu CI. |
