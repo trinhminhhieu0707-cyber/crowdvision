@@ -1,4 +1,3 @@
-
 from types import SimpleNamespace
 
 import numpy as np
@@ -56,7 +55,7 @@ def test_track_passes_low_conf_to_model_but_filters_output() -> None:
 
     people = tracker.track(np.zeros((64, 64, 3), np.uint8))
 
-    assert model.received_conf == 0.1          # ByteTrack nhìn thấy cả box điểm thấp
+    assert model.received_conf == 0.1  # ByteTrack nhìn thấy cả box điểm thấp
     assert [p.track_id for p in people] == [1]  # nhưng chỉ box >= 0.35 được trả ra
 
 

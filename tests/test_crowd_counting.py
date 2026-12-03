@@ -84,9 +84,7 @@ def test_csrnet_counter_rejects_missing_or_invalid_checkpoint(tmp_path: Path) ->
         np.zeros((0, 32, 3), dtype=np.uint8),
     ],
 )
-def test_csrnet_counter_rejects_invalid_rgb_images(
-    csrnet_checkpoint: Path, bad_image: np.ndarray | None
-) -> None:
+def test_csrnet_counter_rejects_invalid_rgb_images(csrnet_checkpoint: Path, bad_image: np.ndarray | None) -> None:
     counter = CSRNetCounter(csrnet_checkpoint, device="cpu")
 
     with pytest.raises(ValueError, match="HxWx3"):
@@ -161,4 +159,3 @@ def test_draw_dense_regions_and_annotate_density_frame() -> None:
 
     assert with_regions.shape == image.shape and not np.array_equal(with_regions, image)
     assert annotated.shape == image.shape and not np.array_equal(annotated, image)
-

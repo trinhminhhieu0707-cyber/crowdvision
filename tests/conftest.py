@@ -133,4 +133,3 @@ def fake_tracker_factory() -> Callable[..., FakeTracker]:
         return FakeTracker(frames)
 
     return _make
-

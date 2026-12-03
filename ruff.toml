@@ -1,0 +1,10 @@
+target-version = "py311"
+line-length = 140
+
+[lint]
+select = ["E", "F", "I"]
+
+[lint.per-file-ignores]
+"app.py" = ["E402"]
+"scripts/*.py" = ["E402"]
+

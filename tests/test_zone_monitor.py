@@ -1,4 +1,3 @@
-
 import csv
 import json
 from pathlib import Path
@@ -71,9 +70,7 @@ def test_alert_ignores_short_blip(tmp_path: Path) -> None:
     counts = [1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  # 1 frame vượt rồi tụt
     tracker = _ScriptedTracker(counts)
 
-    summary = process_zone_video(
-        tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0.3, alert_clear_seconds=0.3
-    )
+    summary = process_zone_video(tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0.3, alert_clear_seconds=0.3)
 
     assert _alerts(summary) == []
     assert tracker.resets == 1
@@ -85,13 +82,11 @@ def test_alert_fires_once_for_sustained_overcapacity_and_not_on_flicker(tmp_path
     counts = [1, 3, 3, 3, 3, 1, 3, 3, 3, 3, 1, 1, 1, 1]
     tracker = _ScriptedTracker(counts)
 
-    summary = process_zone_video(
-        tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0.3, alert_clear_seconds=0.3
-    )
+    summary = process_zone_video(tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0.3, alert_clear_seconds=0.3)
 
     rows = _alerts(summary)
-    assert len(rows) == 1                    # 1 cảnh báo cho cả đợt, không bắn lại sau khi dao động
-    assert rows[0]["frame"] == "3"           # xác nhận ở frame thứ 3 liên tiếp (0.3 giây @10 FPS)
+    assert len(rows) == 1  # 1 cảnh báo cho cả đợt, không bắn lại sau khi dao động
+    assert rows[0]["frame"] == "3"  # xác nhận ở frame thứ 3 liên tiếp (0.3 giây @10 FPS)
     assert rows[0]["first_exceeded_frame"] == "1"
 
 
@@ -101,9 +96,7 @@ def test_alert_rearms_after_clear_period(tmp_path: Path) -> None:
     counts = [3, 3, 3, 1, 1, 1, 1, 1, 3, 3, 3, 3, 1, 1, 1, 1]  # hai đợt vượt cách nhau 5 frame
     tracker = _ScriptedTracker(counts)
 
-    summary = process_zone_video(
-        tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0.3, alert_clear_seconds=0.3
-    )
+    summary = process_zone_video(tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0.3, alert_clear_seconds=0.3)
 
     assert len(_alerts(summary)) == 2
 
@@ -113,8 +106,6 @@ def test_zero_seconds_restores_immediate_alert(tmp_path: Path) -> None:
     _write_video(video, frames=4)
     tracker = _ScriptedTracker([1, 3, 1, 3])
 
-    summary = process_zone_video(
-        tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0, alert_clear_seconds=0
-    )
+    summary = process_zone_video(tracker, video, tmp_path / "out.mp4", [FULL_FRAME], alert_min_seconds=0, alert_clear_seconds=0)
 
     assert len(_alerts(summary)) == 2  # hành vi cũ: mỗi lần chuyển sang over_capacity là một cảnh báo

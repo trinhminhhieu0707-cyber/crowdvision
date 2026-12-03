@@ -219,13 +219,9 @@ def test_ui_video_tracking_density_and_zone_monitoring_flows(
         "src.ui.video_analysis.get_detector",
         lambda *_a, **_kw: fake_detector_factory([Detection(10, 10, 30, 50, 0.9)]),
     )
-    monkeypatch.setattr(
-        "src.ui.tracking.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames)
-    )
+    monkeypatch.setattr("src.ui.tracking.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
     monkeypatch.setattr("src.ui.crowd_density.get_csrnet", lambda *_a, **_kw: _FakeCSRNet())
-    monkeypatch.setattr(
-        "src.ui.zone_monitoring.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames)
-    )
+    monkeypatch.setattr("src.ui.zone_monitoring.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
     # Disable third-party streamlit-image-coordinates widget so AppTest exercises the JSON fallback path.
     monkeypatch.setattr("src.ui.zone_monitoring.streamlit_image_coordinates", None)
 
@@ -266,9 +262,7 @@ def test_ui_common_helpers_and_error_handling(short_video: Path, tmp_path: Path)
     with pytest.raises(ValueError, match="Không đọc được ảnh"):
         ui_common.decode_image(_FakeUpload("bad.png", b"invalid"))
 
-    frame, width, height, fps, frame_count = ui_common.first_video_frame(
-        _FakeUpload("clip.mp4", short_video.read_bytes())
-    )
+    frame, width, height, fps, frame_count = ui_common.first_video_frame(_FakeUpload("clip.mp4", short_video.read_bytes()))
     assert frame.shape == (96, 128, 3)
     assert (width, height, frame_count) == (128, 96, 5)
     assert fps == pytest.approx(10.0)
@@ -283,9 +277,7 @@ def test_ui_common_helpers_and_error_handling(short_video: Path, tmp_path: Path)
     )
     assert preview.shape == (64, 64, 3)
 
-    valid_zones = ui_common.load_zones_from_dict(
-        {"zones": [{"name": "A", "capacity": 5, "polygon": [[0, 0], [1, 0], [1, 1]]}]}
-    )
+    valid_zones = ui_common.load_zones_from_dict({"zones": [{"name": "A", "capacity": 5, "polygon": [[0, 0], [1, 0], [1, 1]]}]})
     assert len(valid_zones) == 1
     with pytest.raises(ValueError):
         ui_common.load_zones_from_dict({"zones": []})
@@ -327,5 +319,3 @@ def test_ui_zone_json_fallback_validation_and_report_downloads(
     assert not at.exception
     downloads = at.get("download_button")
     assert len(downloads) == 2
-
-

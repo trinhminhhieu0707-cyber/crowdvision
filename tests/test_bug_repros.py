@@ -71,4 +71,3 @@ def test_bug_004_csrnet_counter_clamps_negative_density_count(tmp_path: Path) ->
     prediction = counter.predict_rgb(np.zeros((64, 64, 3), dtype=np.uint8))
 
     assert prediction.count >= 0.0
-

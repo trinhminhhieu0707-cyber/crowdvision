@@ -44,9 +44,7 @@ def _make_fake_yolo(names: dict[int, str], boxes: SimpleNamespace | None = None)
     ("confidence", "iou", "image_size"),
     [(-0.01, 0.45, 640), (1.01, 0.45, 640), (0.35, -0.1, 640), (0.35, 1.1, 640), (0.35, 0.45, 0)],
 )
-def test_person_detector_validates_init_params(
-    confidence: float, iou: float, image_size: int
-) -> None:
+def test_person_detector_validates_init_params(confidence: float, iou: float, image_size: int) -> None:
     with pytest.raises(ValueError):
         PersonDetector(
             confidence_threshold=confidence,
@@ -98,9 +96,7 @@ def test_person_detector_handles_missing_person_class_empty_boxes_and_bad_image(
         (0.35, 0.45, 640, 1.1),
     ],
 )
-def test_person_tracker_validates_init_params(
-    confidence: float, iou: float, image_size: int, low_conf: float
-) -> None:
+def test_person_tracker_validates_init_params(confidence: float, iou: float, image_size: int, low_conf: float) -> None:
     with pytest.raises(ValueError):
         PersonTracker(
             confidence_threshold=confidence,

@@ -36,9 +36,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
         ("scripts/analyze_crowd_density.py", ["--mode", "image", "--input", "missing_image.jpg"]),
     ],
 )
-def test_cli_subprocess_exits_nonzero_on_invalid_inputs(
-    script_rel: str, extra_args: list[str]
-) -> None:
+def test_cli_subprocess_exits_nonzero_on_invalid_inputs(script_rel: str, extra_args: list[str]) -> None:
     proc = subprocess.run(
         [sys.executable, str(PROJECT_ROOT / script_rel), *extra_args],
         capture_output=True,
@@ -51,9 +49,7 @@ def test_cli_subprocess_exits_nonzero_on_invalid_inputs(
 
 
 @pytest.mark.integration
-def test_detect_image_cli_main_and_error_cases(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_detect_image_cli_main_and_error_cases(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     image_path = tmp_path / "sample.jpg"
     cv2.imwrite(str(image_path), np.zeros((48, 64, 3), dtype=np.uint8))
     out_path = tmp_path / "out.jpg"
@@ -66,9 +62,7 @@ def test_detect_image_cli_main_and_error_cases(
             return [Detection(5, 5, 25, 40, 0.9)]
 
     monkeypatch.setattr(detect_image, "PersonDetector", _StubDetector)
-    monkeypatch.setattr(
-        sys, "argv", ["detect_image.py", "--input", str(image_path), "--output", str(out_path)]
-    )
+    monkeypatch.setattr(sys, "argv", ["detect_image.py", "--input", str(image_path), "--output", str(out_path)])
     detect_image.main()
     assert out_path.is_file() and out_path.stat().st_size > 0
 
@@ -93,21 +87,15 @@ def test_detect_and_track_video_cli_main(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     det_out = tmp_path / "det.mp4"
-    monkeypatch.setattr(
-        detect_video, "PersonDetector", lambda **_kw: fake_detector_factory([Detection(4, 4, 20, 30, 0.9)])
-    )
-    monkeypatch.setattr(
-        sys, "argv", ["detect_video.py", "--input", str(short_video), "--output", str(det_out)]
-    )
+    monkeypatch.setattr(detect_video, "PersonDetector", lambda **_kw: fake_detector_factory([Detection(4, 4, 20, 30, 0.9)]))
+    monkeypatch.setattr(sys, "argv", ["detect_video.py", "--input", str(short_video), "--output", str(det_out)])
     detect_video.main()
     assert det_out.is_file() and det_out.stat().st_size > 0
 
     trk_out = tmp_path / "trk.mp4"
     frames = [[tracked_person_factory(track_id=1)] for _ in range(5)]
     monkeypatch.setattr(track_video, "PersonTracker", lambda **_kw: fake_tracker_factory(frames))
-    monkeypatch.setattr(
-        sys, "argv", ["track_video.py", "--input", str(short_video), "--output", str(trk_out)]
-    )
+    monkeypatch.setattr(sys, "argv", ["track_video.py", "--input", str(short_video), "--output", str(trk_out)])
     track_video.main()
     assert trk_out.is_file() and trk_out.stat().st_size > 0
 
@@ -130,9 +118,7 @@ def test_count_line_crossing_and_monitor_zones_cli_main(
         [tracked_person_factory(track_id=1, center_x=64, bottom_y=90)],
     ]
     flow_out = tmp_path / "flow_out.mp4"
-    monkeypatch.setattr(
-        count_line_crossing, "PersonTracker", lambda **_kw: fake_tracker_factory(frames)
-    )
+    monkeypatch.setattr(count_line_crossing, "PersonTracker", lambda **_kw: fake_tracker_factory(frames))
     monkeypatch.setattr(
         sys,
         "argv",
@@ -168,9 +154,7 @@ def test_count_line_crossing_and_monitor_zones_cli_main(
 
 
 @pytest.mark.integration
-def test_analyze_crowd_density_cli_image_and_video(
-    tmp_path: Path, short_video: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_analyze_crowd_density_cli_image_and_video(tmp_path: Path, short_video: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     class _FakeCSRNetCounter:
         def __init__(self, _checkpoint: Path, device: str | None = None) -> None:
             self.device = device or "cpu"

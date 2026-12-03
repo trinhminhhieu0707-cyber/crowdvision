@@ -3,5 +3,6 @@ repos:
     rev: v0.17.6
     hooks:
       - id: ruff
-        args: [--fix]
+        args: [--config=ruff.toml]
       - id: ruff-format
+        files: ^tests/
