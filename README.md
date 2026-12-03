@@ -1,5 +1,7 @@
 # CrowdVision
 
+[![CI](https://github.com/trinhminhhieu0707-cyber/crowdvision/actions/workflows/ci.yml/badge.svg)](https://github.com/trinhminhhieu0707-cyber/crowdvision/actions/workflows/ci.yml)
+
 CrowdVision is a computer vision project for people-flow analysis, occupancy estimation, and crowd-density monitoring. This repository is being developed in phases.
 
 ## Phase 1: YOLO people detection
