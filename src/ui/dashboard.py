@@ -12,10 +12,10 @@ def _feature_card(column, eyebrow: str, title: str, description: str, page: str,
         with st.container(border=True):
             st.markdown(
                 f"""
-                <div style="border-radius:12px;padding:15px 16px 12px;background:linear-gradient(135deg,{color}18,#ffffff 82%);min-height:126px">
-                  <div style="font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:{color};font-weight:750">{eyebrow}</div>
-                  <div style="font-size:21px;font-weight:750;color:#172033;margin-top:8px">{title}</div>
-                  <div style="font-size:13px;color:#536174;line-height:1.45;margin-top:6px">{description}</div>
+                <div style="border-radius:12px;padding:15px 16px 12px;background:rgba(12,18,36,0.85);border:1px solid #1c2442;min-height:126px">
+                  <div style="font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:#e0a15a;font-weight:750">{eyebrow}</div>
+                  <div style="font-size:21px;font-weight:750;color:#f3ece0;margin-top:8px">{title}</div>
+                  <div style="font-size:13px;color:#c6d0e4;line-height:1.45;margin-top:6px">{description}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -26,10 +26,10 @@ def _feature_card(column, eyebrow: str, title: str, description: str, page: str,
 def page_dashboard() -> None:
     st.markdown(
         """
-        <div style="padding:30px 34px;border-radius:22px;background:linear-gradient(115deg,#111827 0%,#312e81 52%,#0e7490 100%);color:white;margin-bottom:20px">
-          <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a5f3fc;font-weight:700">AI people counting & crowd analysis</div>
-          <div style="font-size:38px;font-weight:800;line-height:1.15;margin-top:10px">CrowdVision</div>
-          <div style="font-size:16px;color:#e0e7ff;max-width:760px;margin-top:10px">Phân tích con người bằng hai hướng AI độc lập: YOLO + ByteTrack cho detection/tracking, CSRNet cho mật độ đám đông.</div>
+        <div style="padding:30px 34px;border-radius:18px;background:#0c1224;border:1px solid #1c2442;color:#e9edf7;margin-bottom:20px">
+          <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8ab4ff;font-weight:700">AI people counting & crowd analysis</div>
+          <div style="font-size:38px;font-weight:800;line-height:1.15;margin-top:10px;color:#f3ece0;font-family:'Cormorant Garamond',Georgia,serif">CrowdVision</div>
+          <div style="font-size:16px;color:#c6d0e4;max-width:760px;margin-top:10px">Phân tích con người bằng hai hướng AI độc lập: YOLO + ByteTrack cho detection/tracking, CSRNet cho mật độ đám đông.</div>
         </div>
         """,
         unsafe_allow_html=True,

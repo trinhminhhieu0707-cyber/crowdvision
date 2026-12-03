@@ -1,0 +1,10 @@
+[server]
+enableStaticServing = true
+
+[theme]
+base = "dark"
+primaryColor = "#e0a15a"
+backgroundColor = "#05070f"
+secondaryBackgroundColor = "#0c1224"
+textColor = "#e9edf7"
+
