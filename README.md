@@ -4,8 +4,18 @@
 
 CrowdVision is a computer vision system for people counting, line-crossing flow analysis, polygon zone occupancy monitoring, and crowd-density estimation. It provides two independent AI pipelines—**YOLO11s + ByteTrack** for individual detection/tracking and **CSRNet** for dense-crowd density mapping—alongside CLI tools, a Streamlit web app, and an automated QA/test suite.
 
-> **Demo GIF placeholder:** Record a short walkthrough of `streamlit run app.py` and save it as `docs/media/demo.gif` (see [docs/media/README.md](docs/media/README.md)), then uncomment the line below:
-> `<!-- ![CrowdVision UI Demo](docs/media/demo.gif) -->`
+> **Demo:** Generated from the live Streamlit app via [docs/media/make_demo.py](docs/media/make_demo.py) ([setup guide](docs/media/README.md)).
+>
+> ![CrowdVision UI Demo](docs/media/demo.gif)
+
+<details>
+<summary>Static UI screenshots (Dashboard, YOLO Image Analysis, CSRNet Crowd Density)</summary>
+
+| Dashboard | Image Analysis (YOLO11s) | Crowd Density (CSRNet) |
+|---|---|---|
+| ![Dashboard](docs/media/screenshot-dashboard.png) | ![YOLO detections](docs/media/screenshot-yolo-detection.png) | ![CSRNet density](docs/media/screenshot-crowd-density.png) |
+
+</details>
 
 ## When to use which module
 

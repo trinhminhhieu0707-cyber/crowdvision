@@ -1,13 +1,19 @@
-# Demo Media Placeholder
+# Demo Media & Automated Screenshot Generator
 
-Thư mục này dành để lưu tệp ảnh động minh họa giao diện Streamlit tại đường dẫn:
+Thư mục này chứa ảnh chụp thật và ảnh động minh họa giao diện Streamlit của CrowdVision, được tạo tự động bằng Playwright từ [make_demo.py](./make_demo.py).
 
-- `docs/media/demo.gif` *(chưa có sẵn trong repo — bạn tự quay từ máy cá nhân sau khi chạy `streamlit run app.py`)*
-
-## Gợi ý tự quay `demo.gif`
-1. Chạy ứng dụng:
+## Yêu cầu trước khi chạy
+1. Đặt ảnh đầu vào tại `datasets/images/crowd.jpg` (tệp này nằm trong `.gitignore`, không commit).
+2. *(Tùy chọn)* Đặt checkpoint CSRNet tại `models/csrnet/PartAmodel_best.pth.tar` nếu muốn chụp thêm trang **Crowd Density**; nếu thiếu checkpoint này, script sẽ tự bỏ qua trang Crowd Density.
+3. Cài đặt phụ thuộc riêng cho demo (tách biệt với `requirements.txt` chính):
    ```powershell
-   .\.venv\Scripts\streamlit.exe run app.py
+   pip install -r docs/media/requirements-demo.txt
+   python -m playwright install chromium
    ```
-2. Quay màn hình (khoảng 15–25 giây) các thao tác: Dashboard → Image Analysis (YOLO / CSRNet) → Zone Monitoring → Evaluation & Reports.
-3. Xuất thành `docs/media/demo.gif` (khuyến nghị bề rộng 960–1200 px, 10–15 FPS, dung lượng < 5 MB) và bỏ ghi chú dòng `![CrowdVision UI Demo](docs/media/demo.gif)` trong `README.md`.
+
+## Cách chạy tạo `demo.gif` và `screenshot-*.png`
+```powershell
+python docs/media/make_demo.py
+```
+
+Script tự khởi chạy `streamlit run app.py` trên một cổng riêng, chụp từng trang ở độ phân giải `1280x720` vào thư mục tạm ngoài repo, ghép thành `docs/media/demo.gif` (chiều rộng `900px`, `2s/khung`, `< 5 MB`), lưu các ảnh tĩnh `docs/media/screenshot-*.png`, và tự tắt server Streamlit khi kết thúc.
