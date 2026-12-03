@@ -53,7 +53,7 @@ class TestCase:
         }
 
 
-PASS_ACTUAL = "Pass (pytest Bước 3)"
+PASS_ACTUAL = "Pass (2026-12-03)"
 XFAIL_ACTUAL = "XFail (tái hiện bug đã mở)"
 PENDING_ACTUAL = "Chưa chạy"
 
@@ -829,7 +829,7 @@ TEST_CASES: list[TestCase] = [
         steps="1. AppTest.from_file('app.py').run(); 2. Chọn lần lượt từng trang trong selectbox sidebar và bấm thẻ Dashboard",
         test_data="8 trang: Dashboard, Image Analysis, Video Analysis, Tracking & Line Crossing, Crowd Density, Model Comparison, Zone Monitoring, Evaluation & Reports",
         expected="app.exception rỗng ở mọi trang, tiêu đề trang hiển thị đúng",
-        actual="Pass (AppTest Bước 4)",
+        actual=PASS_ACTUAL,
         status="Pass",
         automated_test="tests/test_ui_app.py::test_ui_boots_on_dashboard_and_navigates_all_pages; test_ui_dashboard_card_opens_target_page",
     ),
@@ -842,7 +842,7 @@ TEST_CASES: list[TestCase] = [
         steps="1. Kiểm tra thông báo rỗng khi session_state['run_reports'] chưa có; 2. Nạp run_reports mẫu gồm Model Comparison & Line Crossing có ground truth; 3. Kiểm tra bảng metrics, nút tải JSON/CSV và nút xóa báo cáo",
         test_data="run_reports mẫu (Model Comparison + Line Crossing + Image/YOLO)",
         expected="Trạng thái rỗng hiện info; khi có dữ liệu hiện bảng MAE/RMSE, JSON/CSV downloads và xóa được phiên",
-        actual="Pass (AppTest Bước 4)",
+        actual=PASS_ACTUAL,
         status="Pass",
         automated_test="tests/test_ui_app.py::test_ui_evaluation_reports_empty_populated_and_clear; test_ui_zone_json_fallback_validation_and_report_downloads",
     ),
@@ -855,7 +855,7 @@ TEST_CASES: list[TestCase] = [
         steps="Gửi ảnh hỏng, RuntimeError từ model, JSON ROI hỏng ở fallback editor, và chạy các luồng ảnh/video/tracking/density/zone với stub",
         test_data="Bytes hỏng, RuntimeError mô phỏng, '{bad json', short_video & fake upload",
         expected="Hiển thị st.error thân thiện qua present_error()/st.error, app không crash",
-        actual="Pass (AppTest Bước 4)",
+        actual=PASS_ACTUAL,
         status="Pass",
         automated_test="tests/test_ui_app.py::test_ui_handles_corrupt_image_and_model_runtime_error_gracefully; test_ui_image_analysis_and_model_comparison_with_mocked_models; test_ui_video_tracking_density_and_zone_monitoring_flows; test_ui_common_helpers_and_error_handling",
     ),
