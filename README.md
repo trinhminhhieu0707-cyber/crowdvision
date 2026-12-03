@@ -2,7 +2,77 @@
 
 [![CI](https://github.com/trinhminhhieu0707-cyber/crowdvision/actions/workflows/ci.yml/badge.svg)](https://github.com/trinhminhhieu0707-cyber/crowdvision/actions/workflows/ci.yml)
 
-CrowdVision is a computer vision project for people-flow analysis, occupancy estimation, and crowd-density monitoring. This repository is being developed in phases.
+CrowdVision is a computer vision system for people counting, line-crossing flow analysis, polygon zone occupancy monitoring, and crowd-density estimation. It provides two independent AI pipelines—**YOLO11s + ByteTrack** for individual detection/tracking and **CSRNet** for dense-crowd density mapping—alongside CLI tools, a Streamlit web app, and an automated QA/test suite.
+
+> **Demo GIF placeholder:** Record a short walkthrough of `streamlit run app.py` and save it as `docs/media/demo.gif` (see [docs/media/README.md](docs/media/README.md)), then uncomment the line below:
+> `<!-- ![CrowdVision UI Demo](docs/media/demo.gif) -->`
+
+## When to use which module
+
+| Aspect | YOLO11s + ByteTrack (`src/detection`, `src/tracking`, `src/counting`) | CSRNet (`src/crowd_counting`) |
+|---|---|---|
+| **Question answered** | Where is each visible person, what is their Track ID, did they cross a line or enter a zone? | Roughly how many people are in the scene and where are the densest crowd hotspots? |
+| **Outputs** | Bounding boxes, Track IDs, frame count, IN/OUT line crossings, per-zone occupancy & alerts | Total estimated count (non-negative float), spatial density map / heatmap, top-k coarse grid regions |
+| **Strongest scenarios** | Low-to-medium density scenes with distinguishable bodies (entrances, walkways, rooms, static cameras) | Heavily packed crowds (concerts, plazas, stadiums) where tiny heads & occlusion defeat bounding boxes |
+| **Key limitations** | Severe undercounting in dense crowds (ShanghaiTech Part A tiled MAE `408.49`, bias `-408.49`); line/zone logic assumes a stationary camera ([LIM-002](docs/testing/bug-reports/LIM-002-fixed-line-moving-camera.md)) | Cannot assign Track IDs, track individuals across frames, or count directional IN/OUT crossings |
+
+The two modules are intentionally kept separate and complementary rather than summed together. **Possible future work:** hybrid mode (for example, routing sparse vs. dense scenes to the appropriate model automatically — *not implemented in this repository*).
+
+## Evaluation results (ShanghaiTech Part A test — 182 images)
+
+Metrics below are taken directly from [outputs/csrnet/metrics.json](outputs/csrnet/metrics.json) and [outputs/frame_evaluation_tiled/frame_metrics.json](outputs/frame_evaluation_tiled/frame_metrics.json) (ground truth = head-point annotation count per image). ShanghaiTech Part A contains densely packed crowds (`<200` to `>=1000` people per frame), which is structurally unfavorable for COCO bounding-box detectors even with 320×320 tiling (`overlap=0.25`, `conf=0.25`).
+
+| Model | Images | MAE | RMSE | Signed Bias | Mean Inference (ms/img) | Throughput (FPS) |
+|---|---:|---:|---:|---:|---:|---:|
+| **YOLO11s (tiled 320px)** | 182 | 408.49 | 542.54 | -408.49 | 136.82 | 7.31 |
+| **CSRNet (`PartAmodel_best.pth.tar`)** | 182 | **66.94** | **107.15** | **-19.68** | 98.22 | 10.18 |
+
+*Note: Standalone CSRNet evaluation on Tesla T4 in `outputs/csrnet/metrics.json` recorded MAE `66.94`, RMSE `107.15`, `191.38 ms/img`.*
+
+<details>
+<summary>Breakdown by crowd-density range (from outputs/frame_evaluation_tiled/frame_metrics.json)</summary>
+
+| Crowd Density Group | Images | Mean GT | YOLO MAE | YOLO Bias | CSRNet MAE | CSRNet Bias |
+|---|---:|---:|---:|---:|---:|---:|
+| `<200` | 43 | 144.65 | 114.86 | -114.86 | 27.10 | +3.48 |
+| `200-499` | 93 | 323.66 | 299.69 | -299.69 | 50.61 | -1.84 |
+| `500-999` | 27 | 678.56 | 649.26 | -649.26 | 91.63 | -29.08 |
+| `>=1000` | 19 | 1280.47 | 1263.47 | -1263.47 | 201.96 | -146.08 |
+
+</details>
+
+| CSRNet training curves | YOLO (tiled) vs. CSRNet visual example (`IMG_117`, GT vs. dense crowd) |
+|---|---|
+| ![CSRNet training curves](outputs/csrnet/training_curves.png) | ![YOLO vs CSRNet comparison on IMG_117](outputs/frame_evaluation_tiled/comparison_examples/IMG_117_comparison.jpg) |
+
+## Testing & QA
+
+CrowdVision includes an automated test suite and structured QA documentation under [`docs/testing/`](docs/testing/).
+
+### How to run tests
+
+```powershell
+pip install -r requirements-dev.txt
+python -m pytest -m "not slow" -q
+python -m pytest -m "not slow" --cov=src --cov-report=term-missing
+```
+
+- **Test structure (`tests/` — 18 files):** unit tests for detection/tiling, tracking, line crossing, zone monitoring, CSRNet/density analysis, shared `video_io`, CLI integration (`@pytest.mark.integration`), Hypothesis property-based invariants, evaluation metric verification & report integrity guards, bug regression tests, and headless Streamlit UI tests (`streamlit.testing.v1.AppTest`).
+- **Verified local run (`-m "not slow"`):** **135 passed, 1 skipped** (`@pytest.mark.slow` requires local ShanghaiTech dataset).
+- **Code coverage (`src/`):** **93%** overall (1,379 statements, 96 missed) using fake/mocked YOLO & CSRNet models and synthetic OpenCV inputs; core non-UI modules reach **93%–100%** and `src/ui/` reaches **85%**.
+- **QA Documentation:**
+  - [Test Plan](docs/testing/test-plan.md)
+  - [Test Cases (Markdown)](docs/testing/test-cases.md) · [Test Cases (Excel CSV, utf-8-sig)](docs/testing/test-cases.csv)
+  - [Traceability Matrix](docs/testing/traceability-matrix.md)
+  - [Test Report](docs/testing/test-report.md)
+  - [Bug Reports, Limitations & Enhancements](docs/testing/bug-reports/README.md)
+
+## Known limitations
+
+- **[LIM-001](docs/testing/bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) (Model Limitation):** Pretrained COCO YOLO11s (even with 320×320 tiling) severely undercounts dense crowds (`MAE 408.49`, `bias -408.49` on ShanghaiTech Part A test). Use CSRNet for dense-crowd density estimation.
+- **[LIM-002](docs/testing/bug-reports/LIM-002-fixed-line-moving-camera.md) (Design Limitation):** `LineCounter` and `zone_monitor` anchor coordinates in image pixel space, assuming a stationary camera. Moving cameras or edited clips with scene cuts invalidate physical IN/OUT footfall counts (verified on `datasets/videos/linecrosser.mp4` in [phase7b_linecrosser_review.md](outputs/reports/phase7b_linecrosser_review.md)).
+- **[ENH-001](docs/testing/bug-reports/ENH-001-ui-zone-thresholds.md) (UI vs. CLI Parity):** The Streamlit Zone Monitoring page uses default thresholds (`near_full_ratio=0.8`, `1.0s` alert debounce/clear), whereas `scripts/monitor_zones.py` exposes CLI flags for all three.
+- *Fixed defects tracked in QA history:* [BUG-002](docs/testing/bug-reports/BUG-002-zone-name-case-sensitivity.md), [BUG-003](docs/testing/bug-reports/BUG-003-line-counter-vertical-docs-mismatch.md), and [BUG-004](docs/testing/bug-reports/BUG-004-csrnet-unclamped-negative-count.md) have been resolved and covered by regression tests.
 
 ## Phase 1: YOLO people detection
 
