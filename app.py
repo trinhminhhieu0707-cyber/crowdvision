@@ -109,27 +109,15 @@ from src.ui.common import configure_sidebar
 from src.ui.dashboard import page_dashboard
 from src.ui.image_analysis import page_image_analysis
 from src.ui.video_analysis import page_video_analysis
-from src.ui.tracking import page_tracking
-from src.ui.crowd_density import page_crowd_density
-from src.ui.model_comparison import page_model_comparison
-from src.ui.zone_monitoring import page_zone_monitoring
 from src.ui.reports import page_evaluation_reports
 
 
 page, confidence, iou, image_size, device, weights = configure_sidebar()
 if page == "Dashboard":
     page_dashboard()
-elif page == "Image Analysis":
+elif page == "Phân tích ảnh":
     page_image_analysis(device, weights, confidence, iou, image_size)
-elif page == "Video Analysis":
+elif page == "Giám sát video":
     page_video_analysis(device, weights, confidence, iou, image_size)
-elif page == "Tracking & Line Crossing":
-    page_tracking(device, weights, confidence, iou, image_size)
-elif page == "Crowd Density":
-    page_crowd_density(device)
-elif page == "Model Comparison":
-    page_model_comparison(device, weights, confidence, iou, image_size)
-elif page == "Zone Monitoring":
-    page_zone_monitoring(device, weights, confidence, iou, image_size)
 else:
     page_evaluation_reports()

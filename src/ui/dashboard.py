@@ -41,19 +41,32 @@ def page_dashboard() -> None:
     st.markdown("### Chọn chức năng")
     st.caption("Mở từ các thẻ bên dưới hoặc chuyển trang bằng menu ở thanh bên.")
     features = [
-        ("PEOPLE COUNTING", "Image Analysis", "Phát hiện từng người trên ảnh bằng YOLO hoặc ước lượng density bằng CSRNet.", "Image Analysis", "#2563eb"),
-        ("VIDEO", "Video Analysis", "Chạy YOLO theo frame, xem FPS và tải video có bounding box.", "Video Analysis", "#0891b2"),
-        ("TRACKING", "Tracking & Line Crossing", "Theo dõi Track ID hoặc đếm lượt IN/OUT qua đường ảo.", "Tracking & Line Crossing", "#7c3aed"),
-        ("CROWD DENSITY", "Crowd Density", "Xem count, density heatmap và vùng tập trung bằng CSRNet.", "Crowd Density", "#db2777"),
-        ("EXPERIMENTS", "Model Comparison", "Chạy YOLO và CSRNet trên cùng ảnh, nhập ground truth nếu có.", "Model Comparison", "#d97706"),
-        ("OCCUPANCY", "Zone Monitoring", "Thiết lập polygon ROI, sức chứa và theo dõi occupancy theo thời gian.", "Zone Monitoring", "#059669"),
-        ("REPORTS", "Evaluation & Reports", "Xem và xuất báo cáo được tạo từ các lượt phân tích trong phiên này.", "Evaluation & Reports", "#475569"),
+        (
+            "IMAGE ANALYSIS",
+            "Phân tích ảnh",
+            "Đếm từng người bằng YOLO, ước lượng mật độ CSRNet, hoặc bật cả hai để đối chiếu và so với số thật.",
+            "Phân tích ảnh",
+            "#2563eb",
+        ),
+        (
+            "VIDEO MONITORING",
+            "Giám sát video",
+            "Phát hiện, theo dõi ByteTrack, đếm vượt vạch, giám sát vùng ROI hoặc lấy mẫu mật độ CSRNet theo từng chế độ.",
+            "Giám sát video",
+            "#0891b2",
+        ),
+        (
+            "REPORTS",
+            "Báo cáo & đánh giá",
+            "Xem tổng hợp và tải xuống báo cáo từ các lượt phân tích ảnh và video trong phiên làm việc.",
+            "Báo cáo & đánh giá",
+            "#475569",
+        ),
     ]
-    for start in range(0, len(features), 3):
-        columns = st.columns(3)
-        for column, (eyebrow, title, description, page, color) in zip(columns, features[start:start + 3]):
-            key = "open_" + page.lower().replace(" ", "_").replace("&", "and")
-            _feature_card(column, eyebrow, title, description, page, key, color)
+    columns = st.columns(3)
+    for column, (eyebrow, title, description, page, color) in zip(columns, features):
+        key = "open_" + page.lower().replace(" ", "_").replace("&", "and")
+        _feature_card(column, eyebrow, title, description, page, key, color)
 
     if not reports:
         st.markdown("### Hai nhóm AI")

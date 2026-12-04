@@ -12,7 +12,7 @@ def page_evaluation_reports() -> None:
     st.caption("Báo cáo được tạo trực tiếp từ ảnh/video bạn vừa xử lý trong phiên Streamlit này.")
     reports = st.session_state.get("run_reports", [])
     if not reports:
-        st.info("Chưa có báo cáo trong phiên này. Chạy một chức năng như Image Analysis, Video Analysis hoặc Zone Monitoring trước.")
+        st.info("Chưa có báo cáo trong phiên này. Chạy một chức năng trong Phân tích ảnh hoặc Giám sát video trước.")
         return
 
     flat_rows = []

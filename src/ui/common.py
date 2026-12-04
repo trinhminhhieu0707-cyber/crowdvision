@@ -93,13 +93,9 @@ def configure_sidebar() -> tuple[str, float, float, int, str, str]:
         "Khu vực",
         [
             "Dashboard",
-            "Image Analysis",
-            "Video Analysis",
-            "Tracking & Line Crossing",
-            "Crowd Density",
-            "Model Comparison",
-            "Zone Monitoring",
-            "Evaluation & Reports",
+            "Phân tích ảnh",
+            "Giám sát video",
+            "Báo cáo & đánh giá",
         ],
         key="navigation_page",
     )
