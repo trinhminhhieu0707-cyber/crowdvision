@@ -160,50 +160,49 @@ def main() -> None:
                 page.screenshot(path=str(dashboard_png))
                 captured_frames.append(dashboard_png)
 
-                # 2. Image Analysis (YOLO)
-                _select_sidebar_page(page, "Image Analysis")
-                page.locator('h1:has-text("Image Analysis")').wait_for(state="visible", timeout=15000)
+                # 2. Phân tích ảnh (YOLO + CSRNet if checkpoint exists)
+                _select_sidebar_page(page, "Phân tích ảnh")
+                page.locator('h1:has-text("Phân tích ảnh")').wait_for(state="visible", timeout=15000)
                 page.locator('[data-testid="stFileUploader"] input[type="file"]').set_input_files(str(INPUT_IMAGE))
+                if CSRNET_CHECKPOINT.is_file():
+                    csr_label = page.locator("label").filter(has_text="CSRNet (mật độ)").first
+                    csr_label.wait_for(state="visible", timeout=10000)
+                    csr_label.click()
+                    _wait_for_streamlit_idle(page)
                 analyze_btn = page.locator("button").filter(has_text="Phân tích ảnh").first
                 analyze_btn.wait_for(state="visible", timeout=20000)
                 analyze_btn.click()
 
-                yolo_metric = page.locator('[data-testid="stMetric"]').filter(has_text="Số người dự đoán").first
-                yolo_metric.wait_for(state="visible", timeout=120000)
+                if CSRNET_CHECKPOINT.is_file():
+                    metric_locator = page.locator('[data-testid="stMetric"]').filter(has_text="YOLO (số người)").first
+                else:
+                    metric_locator = page.locator('[data-testid="stMetric"]').filter(has_text="Số người dự đoán").first
+                metric_locator.wait_for(state="visible", timeout=120000)
                 page.locator('[data-testid="stImage"]').nth(1).wait_for(state="visible", timeout=30000)
                 _wait_for_streamlit_idle(page, timeout_ms=120000)
-                _assert_no_errors(page, "Image Analysis (YOLO)")
-                yolo_metric.evaluate("el => el.scrollIntoView({block: 'start'})")
+                _assert_no_errors(page, "Phân tích ảnh")
+                metric_locator.evaluate("el => el.scrollIntoView({block: 'start'})")
                 page.wait_for_timeout(400)
-                yolo_png = temp_dir / "02_yolo_detection.png"
+                yolo_png = temp_dir / "02_image_analysis.png"
                 page.screenshot(path=str(yolo_png))
                 captured_frames.append(yolo_png)
 
-                # 3. Crowd Density (CSRNet) if local checkpoint exists
-                density_png: Path | None = None
-                if CSRNET_CHECKPOINT.is_file():
-                    _select_sidebar_page(page, "Crowd Density")
-                    page.locator('h1:has-text("Crowd Density")').wait_for(state="visible", timeout=15000)
-                    page.locator('[data-testid="stFileUploader"] input[type="file"]').set_input_files(str(INPUT_IMAGE))
-                    density_btn = page.locator("button").filter(has_text="Phân tích density").first
-                    density_btn.wait_for(state="visible", timeout=20000)
-                    density_btn.click()
+                # 3. Giám sát video
+                _select_sidebar_page(page, "Giám sát video")
+                page.locator('h1:has-text("Giám sát video")').wait_for(state="visible", timeout=15000)
+                _wait_for_streamlit_idle(page)
+                _assert_no_errors(page, "Giám sát video")
+                _scroll_main_to_top(page)
+                video_png = temp_dir / "03_video_monitoring.png"
+                page.screenshot(path=str(video_png))
+                captured_frames.append(video_png)
 
-                    csr_metric = page.locator('[data-testid="stMetric"]').filter(has_text="CSRNet estimated count").first
-                    csr_metric.wait_for(state="visible", timeout=120000)
-                    _wait_for_streamlit_idle(page, timeout_ms=120000)
-                    _assert_no_errors(page, "Crowd Density (CSRNet)")
-                    _scroll_main_to_top(page)
-                    density_png = temp_dir / "03_crowd_density.png"
-                    page.screenshot(path=str(density_png))
-                    captured_frames.append(density_png)
-
-                # 4. Evaluation & Reports
-                _select_sidebar_page(page, "Evaluation & Reports")
+                # 4. Báo cáo & đánh giá
+                _select_sidebar_page(page, "Báo cáo & đánh giá")
                 page.locator('h1:has-text("Báo cáo phiên phân tích")').wait_for(state="visible", timeout=15000)
                 page.locator('[data-testid="stDataFrame"]').first.wait_for(state="visible", timeout=15000)
                 _wait_for_streamlit_idle(page)
-                _assert_no_errors(page, "Evaluation & Reports")
+                _assert_no_errors(page, "Báo cáo & đánh giá")
                 _scroll_main_to_top(page)
                 reports_png = temp_dir / "04_evaluation_reports.png"
                 page.screenshot(path=str(reports_png))
@@ -215,13 +214,10 @@ def main() -> None:
             demo_gif = MEDIA_DIR / "demo.gif"
             _build_gif(captured_frames, demo_gif)
 
-            # Save up to 3 best static screenshots.
+            # Save 3 static screenshots matching README.md.
             (MEDIA_DIR / "screenshot-dashboard.png").write_bytes(dashboard_png.read_bytes())
             (MEDIA_DIR / "screenshot-yolo-detection.png").write_bytes(yolo_png.read_bytes())
-            if density_png is not None:
-                (MEDIA_DIR / "screenshot-crowd-density.png").write_bytes(density_png.read_bytes())
-            else:
-                (MEDIA_DIR / "screenshot-evaluation-reports.png").write_bytes(reports_png.read_bytes())
+            (MEDIA_DIR / "screenshot-evaluation-reports.png").write_bytes(reports_png.read_bytes())
 
             print(
                 f"Captured {len(captured_frames)} frames -> {demo_gif} ({demo_gif.stat().st_size} bytes)"
