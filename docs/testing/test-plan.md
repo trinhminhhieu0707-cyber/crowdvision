@@ -16,7 +16,8 @@
   - `src/counting/` (`LineCounter`, `CrossingCounts`, `process_flow_video`, `load_zones`, `assign_tracks`, `process_zone_video`)
   - `src/crowd_counting/` (`CSRNet`, `CSRNetCounter`, `density_heatmap`, `overlay_density`, `find_dense_regions`, `analyze_video_density`)
 - **CLI scripts (`scripts/`):** `detect_image.py`, `detect_video.py`, `track_video.py`, `count_line_crossing.py`, `monitor_zones.py`, `analyze_crowd_density.py`, `evaluate_frame_models.py`.
-- **Streamlit UI (`app.py`, `src/ui/`):** Khởi động ứng dụng, chuyển 4 mục trên sidebar (`Dashboard`, `Phân tích ảnh`, `Giám sát video`, `Báo cáo & đánh giá`), đối chiếu YOLO/CSRNet (`assess_model_compatibility`), luồng báo cáo phiên, giữ ROI khi đổi chế độ video, xóa kết quả cũ khi đổi chế độ/file, xử lý lỗi đầu vào với model giả lập.
+- **Single-pass Pipeline (`src/pipeline/monitor.py`):** `process_monitoring_video`, `MonitorVideoSummary` (ghép `PersonTracker`, `LineCounter`, `ZoneOccupancyTracker`, `progress_callback`, `<stem>_zones.csv` & `<stem>_alerts.csv`).
+- **Streamlit UI (`app.py`, `src/ui/`):** Khởi động ứng dụng, chuyển 4 mục trên sidebar (`Dashboard`, `Phân tích ảnh`, `Giám sát video`, `Báo cáo & đánh giá`), luồng 4 bước một lượt trên `Giám sát video` (`module="Video Monitoring"`), đối chiếu ground truth IN/OUT, luồng báo cáo phiên, xử lý lỗi đầu vào với model giả lập (CSRNet được ẩn khỏi UI và giữ làm module nghiên cứu/đánh giá).
 - **Model Evaluation & Regression:** Kiểm tra tính toán MAE/RMSE/bias và ngưỡng regression trên `outputs/csrnet/metrics.json` và `outputs/frame_evaluation_tiled/frame_metrics.json`.
 
 ### Ngoài phạm vi (Out of Scope)
@@ -32,7 +33,7 @@
 | **Unit Testing** | Kiểm tra từng hàm/lớp độc lập (`LineCounter`, `assign_tracks`, `load_zones`, `_merge_detections`, `CSRNet`, `metric_summary`). Dùng fake/stub cho YOLO và CSRNet để chạy nhanh, không cần GPU hay tải weights. | `pytest`, `monkeypatch` (fake/stub classes), Boundary Value, Equivalence Partitioning, State Transition, Error Guessing |
 | **Property-Based Testing** | Kiểm chứng bất biến toán học trên dữ liệu ngẫu nhiên (số đếm không âm, `total = IN + OUT`, mỗi `Track ID` thuộc tối đa 1 zone/frame). | `hypothesis` |
 | **Integration Testing** | Kiểm tra luồng đọc video -> tracking/detection -> ghi video/CSV/alert bằng video MP4 tổng hợp ngắn (`cv2.VideoWriter` trong `tmp_path`) và CLI subprocess/main với stub model. | `pytest` (`@pytest.mark.integration`), `tmp_path` |
-| **UI Testing** | Khởi chạy Streamlit bằng headless test harness (`AppTest`), chuyển 4 mục, kiểm tra trạng thái rỗng/có dữ liệu của `Báo cáo & đánh giá`, kiểm tra biên `assess_model_compatibility`, mô phỏng upload và fake/stub model cho cả 5 chế độ video. | `streamlit.testing.v1.AppTest` |
+| **UI Testing** | Khởi chạy Streamlit bằng headless test harness (`AppTest`), chuyển 4 mục, kiểm tra trạng thái rỗng/có dữ liệu của `Báo cáo & đánh giá`, kiểm tra luồng 4 bước `Giám sát video` (một lượt + ground truth IN/OUT) và `Phân tích ảnh` (YOLO) với fake/stub model. | `streamlit.testing.v1.AppTest` |
 | **Model Evaluation & Regression** | Xác minh công thức MAE/RMSE/bias bằng đáp án tính tay và đặt ngưỡng kiểm soát suy giảm chất lượng trên báo cáo ShanghaiTech Part A test đã lưu. | `pytest`, `outputs/csrnet/metrics.json`, `outputs/frame_evaluation_tiled/frame_metrics.json` |
 | **Slow / Real-Model Tests** | Các test cần tải trọng số YOLO/CSRNet thật hoặc dữ liệu lớn (nếu có) phải gắn `@pytest.mark.slow` và mặc định bỏ qua trong CI (`-m "not slow"`). | `pytest` marker `slow` |
 
@@ -76,6 +77,7 @@
 ## 8. Chưa phủ (Uncovered Scope)
 - **Kiểm tra giao diện trực quan (Visual / Contrast / Dark-Light Mode):** Không tự động hóa được bằng `streamlit.testing.v1.AppTest` (ví dụ phát hiện lỗi `BUG-005` chữ trắng trên nền sáng ở chế độ tối đòi hỏi kiểm tra bằng mắt hoặc công cụ trình duyệt thật).
 - **Kiểm thử thủ công / exploratory trên giao diện:** Chưa thực hiện phiên kiểm thử khám phá (exploratory testing) có ghi nhận kết quả cho các luồng tương tác trình duyệt thực tế (ngoài bộ chụp demo `docs/media/make_demo.py`).
-- **Kiểm thử tự động với model thật ngoài `@pytest.mark.slow`:** Toàn bộ 136 test chạy nhanh đều dùng `FakeDetector`, `FakeTracker` hoặc checkpoint `CSRNet` tổng hợp; độ chính xác của mô hình thật trên dữ liệu thực tế chỉ được kiểm chứng qua đánh giá ShanghaiTech Part A (`outputs/`) và 1 test `@pytest.mark.slow` mặc định skip khi thiếu dataset.
-- **Thao tác click chuột vẽ polygon ROI:** Chưa phủ tương tác click/kéo trên widget JS `streamlit-image-coordinates` ở chế độ `Giám sát vùng` cũng như cửa sổ OpenCV GUI của `scripts/configure_zones.py`.
+- **Phạm vi sản phẩm & đám đông dày (`LIM-001`, `LIM-002`):** Ứng dụng Streamlit nhắm đến **camera cố định, đám đông mật độ thưa đến vừa** (cổng trường, lối vào); **đám đông dày không được hỗ trợ trong giao diện chính (`LIM-001`)**. Module CSRNet (`src/crowd_counting/`) vẫn được giữ nguyên làm công cụ nghiên cứu/đánh giá và kiểm thử lõi.
+- **Kiểm thử tự động với model thật ngoài `@pytest.mark.slow`:** Toàn bộ 140 test chạy nhanh đều dùng `FakeDetector`, `FakeTracker` hoặc checkpoint `CSRNet` tổng hợp; độ chính xác của mô hình thật trên dữ liệu thực tế chỉ được kiểm chứng qua đánh giá ShanghaiTech Part A (`outputs/`) và 1 test `@pytest.mark.slow` mặc định skip khi thiếu dataset.
+- **Thao tác click chuột vẽ polygon ROI:** Chưa phủ tương tác click/kéo trên widget JS `streamlit-image-coordinates` ở mục `Giám sát video` cũng như cửa sổ OpenCV GUI của `scripts/configure_zones.py`.
 

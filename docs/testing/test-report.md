@@ -1,8 +1,8 @@
-# Test Report — CrowdVision (Cập nhật sau gộp giao diện 4 mục)
+# Test Report — CrowdVision (Cập nhật sau ENH-003 Pipeline Một Lượt)
 
 - **Ngày thực thi:** 2026-12-04
-- **Môi trường:** Windows 11, Python 3.12.9 (`.venv`), `pytest 8.4.2`, `pytest-cov 6.3.0`, `hypothesis 6.170.27`, `streamlit` (`AppTest`)
-- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **19** tệp test (`tests/test_*.py`, bao gồm **9** test giao diện & unit UI trong `tests/test_ui_app.py` với model fake/stub); test `@pytest.mark.slow` mặc định bỏ qua do không có tập ShanghaiTech cục bộ.
+- **Môi trường:** Windows 10/11 (`Windows-10-10.0.19045-SP0`, `Intel64 Family 6 Model 165 Stepping 2, GenuineIntel`), Python 3.12.9 (`.venv`), `pytest 8.4.2`, `pytest-cov 6.3.0`, `hypothesis 6.170.27`, `streamlit` (`AppTest`)
+- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **20** tệp test (`tests/test_*.py`, bao gồm **4** test pipeline một lượt trong `tests/test_single_pass_monitor.py` và **9** test giao diện trong `tests/test_ui_app.py` với model fake/stub); toàn bộ test lõi CSRNet được giữ nguyên; test `@pytest.mark.slow` mặc định deselected do không có tập ShanghaiTech cục bộ.
 
 ---
 
@@ -14,64 +14,71 @@ Lệnh đã chạy:
 .\.venv\Scripts\python.exe -m pytest -m "not slow" --cov=src --cov-report=term-missing
 ```
 
-- **Tổng số test thu thập được:** 137 (`1` deselected do `-m "not slow"`, `136` selected)
-- **Pass:** **136** *(bao gồm 9 test UI & compatibility unit tests trong `tests/test_ui_app.py` và 4 test xác nhận bản sửa `BUG-002`, `BUG-003`, `BUG-004`)*
+- **Tổng số test thu thập được:** 141 (`1` deselected do `-m "not slow"`, `140` selected)
+- **Pass:** **140**
 - **XFail:** **0**
 - **Fail:** **0**
 - **Deselected / Skip:** **1** (`test_evaluate_real_models_on_shanghaitech_subset_slow`)
-- **Thời gian chạy:** `69.52s`
+- **Thời gian chạy:** `63.73s`
 
 ---
 
 ## 2. Kết quả Code Coverage theo module (`src/`)
-
-### Tổng hợp toàn dự án (`pytest -m "not slow" --cov=src --cov-report=term-missing`)
 
 ```text
 Name                               Stmts   Miss  Cover   Missing
 ----------------------------------------------------------------
 src\__init__.py                        0      0   100%
 src\counting\__init__.py               3      0   100%
-src\counting\flow_video.py            68      0   100%
+src\counting\flow_video.py            69      0   100%
 src\counting\line_counter.py          71      0   100%
-src\counting\zone_monitor.py         141      0   100%
+src\counting\zone_monitor.py         150      0   100%
 src\crowd_counting\__init__.py         4      0   100%
 src\crowd_counting\analysis.py        80      0   100%
 src\crowd_counting\csrnet.py          74      5    93%   60, 65-70
-src\crowd_counting\video.py           68      1    99%   23
+src\crowd_counting\video.py           68      2    97%   23, 35
 src\detection\__init__.py              3      0   100%
 src\detection\detector.py            104      2    98%   91, 135
 src\detection\video_processor.py      43      0   100%
+src\pipeline\__init__.py               2      0   100%
+src\pipeline\monitor.py               82      0   100%
 src\tracking\__init__.py               2      0   100%
 src\tracking\tracker.py              101      0   100%
 src\ui\__init__.py                     0      0   100%
 src\ui\common.py                      95      5    95%   16-17, 27, 31, 58
 src\ui\dashboard.py                   25      0   100%
-src\ui\image_analysis.py             144      2    99%   186, 203
+src\ui\image_analysis.py              47      0   100%
 src\ui\paths.py                        4      0   100%
-src\ui\reports.py                     41      0   100%
-src\ui\video_analysis.py             284     60    79%   76-77, 123-124, 146-148, 209-210, 242-244, 272-275, 279-293, 299-300, 302-303, 305-321, 325-328, 330-336, 378-379, 400-401, 444-445
+src\ui\reports.py                     44      0   100%
+src\ui\video_analysis.py             216     50    77%   62-65, 69-83, 89-90, 92-93, 95-111, 115-118, 120-126, 174-176, 305-306, 378-379, 386
 src\video_io.py                       43      3    93%   39, 42, 59
 ----------------------------------------------------------------
-TOTAL                               1398     78    94%
+TOTAL                               1330     67    95%
 ```
 
-### Coverage `src/ui/*` trước và sau gộp giao diện 4 mục (`tests/test_ui_app.py`)
-
-| Module UI | Trước gộp UI (8 trang) | Sau gộp UI (4 mục) |
+| Nhóm module | Trước (`feature/ui-consolidation`) | Sau (`feature/single-pass-pipeline`) |
 |---|---|---|
-| `src\ui\common.py` | **95%** | **95%** |
-| `src\ui\dashboard.py` | **100%** | **100%** |
-| `src\ui\image_analysis.py` | **100%** | **99%** |
-| `src\ui\paths.py` | **100%** | **100%** |
-| `src\ui\reports.py` | **100%** | **100%** |
-| `src\ui\video_analysis.py` | **94%** | **79%** |
-| **Tổng `src/ui/`** | **85%** *(574 stmts)* | **89%** *(593 stmts, 67 missed)* |
-| **Tổng toàn `src/`** | **93%** *(1,379 stmts)* | **94%** *(1,398 stmts, 78 missed)* |
+| `src/pipeline/` | — | **100%** *(84 stmts, 0 missed)* |
+| `src/ui/` | **89%** *(593 stmts, 67 missed)* | **87%** *(431 stmts, 55 missed)* |
+| **Tổng toàn `src/`** | **94%** *(1,398 stmts, 78 missed)* | **95%** *(1,330 stmts, 67 missed)* |
 
 ---
 
-## 3. Trạng thái Bug, Known Limitations & Enhancements
+## 3. Đo thời gian chạy thực tế: Một lượt vs Chạy từng chế độ riêng
+
+- **Máy đo:** `Windows-10-10.0.19045-SP0` · `Intel64 Family 6 Model 165 Stepping 2, GenuineIntel` · Python `3.12.9` · CPU (`yolo11s.pt`, sau warm-up predictor).
+- **Video kiểm thử:** 45 khung hình (`640×360`, `15.0 FPS`), bật cả vạch `line_y=180` và 1 vùng `Gate`.
+
+| Cách chạy | Thời gian thực thi | Ghi chú |
+|---|---|---|
+| `process_flow_video` (riêng) | `4.73s` | Chỉ đếm vượt vạch |
+| `process_zone_video` (riêng) | `4.55s` | Chỉ giám sát vùng ROI |
+| **Tổng 2 lượt chạy riêng (`flow + zone`)** | **`9.28s`** | Chạy YOLO + ByteTrack 2 lần |
+| **`process_monitoring_video` (một lượt)** | **`4.49s`** | Chạy YOLO + ByteTrack **1 lần**, xuất đủ IN/OUT + vùng + alerts (**nhanh hơn 2.07×**) |
+
+---
+
+## 4. Trạng thái Bug, Known Limitations & Enhancements
 
 | Mã | Loại | Tóm tắt | Mức độ | Trạng thái |
 |---|---|---|---|---|
@@ -79,14 +86,14 @@ TOTAL                               1398     78    94%
 | [BUG-003](./bug-reports/BUG-003-line-counter-vertical-docs-mismatch.md) | Documentation Bug | Docstring `LineCounter.update()` và `--help` của `count_line_crossing.py` mô tả cả `line_x`. | Low | **Fixed (`07406d2`)** |
 | [BUG-004](./bug-reports/BUG-004-csrnet-unclamped-negative-count.md) | Functional Bug | `CSRNetCounter.predict_rgb()` kẹp tổng mật độ `>= 0.0` thống nhất với `analysis.py` và `video.py`. | Low | **Fixed (`b8f7509`)** |
 | [BUG-005](./bug-reports/BUG-005-low-contrast-dark-mode.md) | UI / Accessibility Bug | Bổ sung `.streamlit/config.toml` và nền phẳng tối cho chế độ tối Streamlit. | Medium | **Fixed (`e30ba29`)** |
-| [LIM-001](./bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) | Known Model Limitation | YOLO11s (tiled 320px) đếm thiếu nặng trên ShanghaiTech Part A test: MAE `408.49`, bias `-408.49` (so với CSRNet MAE `66.94`, bias `-19.68`). | Medium | Open (Documented / Mitigated by Architecture) |
+| [LIM-001](./bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) | Known Model Limitation | YOLO11s (tiled 320px) đếm thiếu nặng trên ShanghaiTech Part A test: MAE `408.49`, bias `-408.49`; giao diện ứng dụng không hỗ trợ đám đông dày. | Medium | Open (Documented / Scope Boundary) |
 | [LIM-002](./bug-reports/LIM-002-fixed-line-moving-camera.md) | Design / Scope Limitation | Vạch đếm cố định theo tọa độ pixel (`line_x`/`line_y`) sai ý nghĩa khi camera di chuyển hoặc video cắt cảnh. | High | Open (Accepted Design Limitation) |
-| [ENH-001](./bug-reports/ENH-001-ui-zone-thresholds.md) | Enhancement | Giao diện Zone Monitoring chưa cho tùy chỉnh `near_full_ratio` và alert debounce như CLI. | Low (Priority) | Open (Backlog) |
-| [ENH-003](./bug-reports/ENH-003-single-pass-pipeline.md) | Enhancement | Trang Giám sát video hiện chạy một chế độ mỗi lần (`video_mode`); chưa gộp pipeline single-pass và chạy nhiều chế độ cùng lúc. | Medium (Priority) | Open (Backlog) |
+| [ENH-001](./bug-reports/ENH-001-ui-zone-thresholds.md) | Enhancement | Giao diện Zone Monitoring chưa cho tùy chỉnh `alert_min_seconds` / `alert_clear_seconds` như CLI (đã hỗ trợ `near_full_ratio` trên UI). | Low (Priority) | Open (Backlog) |
+| [ENH-003](./bug-reports/ENH-003-single-pass-pipeline.md) | Enhancement | Đã triển khai pipeline một lượt `process_monitoring_video` và tích hợp vào trang `Giám sát video`. | Medium (Priority) | **Mitigated / Done (`e1be39e`, `ed92c12`, `0fb910f`)** |
 
 ---
 
-## 4. Giới hạn & Rủi ro còn lại
-1. **Tương tác canvas `streamlit-image-coordinates`:** Nằm ngoài khả năng giả lập sự kiện chuột JS của `AppTest` (đã ghi rõ trong [test-plan.md](./test-plan.md)); đã kiểm thử logic `draw_roi_preview`, `load_zones_from_dict` và fallback JSON editor.
-2. **Test `@pytest.mark.slow`:** Chưa chạy trên tập ShanghaiTech thật vì không có dataset cục bộ.
-3. **Ngưỡng `COMPAT_RATIO_THRESHOLD = 1.5` & `COMPAT_MIN_ABS_DIFF = 10`:** Là ngưỡng heuristic chưa hiệu chuẩn thực nghiệm, chỉ dùng để cảnh báo trung lập khi YOLO và CSRNet lệch lớn.
+## 5. Giới hạn & Rủi ro còn lại
+1. **Phạm vi triển khai thực tế:** Ứng dụng nhắm đến **camera cố định, đám đông mật độ thưa đến vừa**; **đám đông dày không được hỗ trợ trên giao diện (`LIM-001`)**.
+2. **Tương tác canvas `streamlit-image-coordinates`:** Nằm ngoài khả năng giả lập sự kiện chuột JS của `AppTest` (đã ghi rõ trong [test-plan.md](./test-plan.md)); đã kiểm thử logic `draw_roi_preview`, `load_zones_from_dict` và fallback JSON editor.
+3. **Test `@pytest.mark.slow`:** Chưa chạy trên tập ShanghaiTech thật vì không có dataset cục bộ.
