@@ -160,23 +160,15 @@ def main() -> None:
                 page.screenshot(path=str(dashboard_png))
                 captured_frames.append(dashboard_png)
 
-                # 2. Phân tích ảnh (YOLO + CSRNet if checkpoint exists)
+                # 2. Phân tích ảnh (YOLO11s)
                 _select_sidebar_page(page, "Phân tích ảnh")
                 page.locator('h1:has-text("Phân tích ảnh")').wait_for(state="visible", timeout=15000)
                 page.locator('[data-testid="stFileUploader"] input[type="file"]').set_input_files(str(INPUT_IMAGE))
-                if CSRNET_CHECKPOINT.is_file():
-                    csr_label = page.locator("label").filter(has_text="CSRNet (mật độ)").first
-                    csr_label.wait_for(state="visible", timeout=10000)
-                    csr_label.click()
-                    _wait_for_streamlit_idle(page)
                 analyze_btn = page.locator("button").filter(has_text="Phân tích ảnh").first
                 analyze_btn.wait_for(state="visible", timeout=20000)
                 analyze_btn.click()
 
-                if CSRNET_CHECKPOINT.is_file():
-                    metric_locator = page.locator('[data-testid="stMetric"]').filter(has_text="YOLO (số người)").first
-                else:
-                    metric_locator = page.locator('[data-testid="stMetric"]').filter(has_text="Số người dự đoán").first
+                metric_locator = page.locator('[data-testid="stMetric"]').filter(has_text="Số người dự đoán").first
                 metric_locator.wait_for(state="visible", timeout=120000)
                 page.locator('[data-testid="stImage"]').nth(1).wait_for(state="visible", timeout=30000)
                 _wait_for_streamlit_idle(page, timeout_ms=120000)
