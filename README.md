@@ -9,11 +9,11 @@ CrowdVision is a computer vision system for people counting, line-crossing flow 
 > ![CrowdVision UI Demo](docs/media/demo.gif)
 
 <details>
-<summary>Static UI screenshots (Dashboard, YOLO Image Analysis, CSRNet Crowd Density)</summary>
+<summary>Static UI screenshots (Dashboard, Phân tích ảnh YOLO + CSRNet, Báo cáo & đánh giá)</summary>
 
-| Dashboard | Image Analysis (YOLO11s) | Crowd Density (CSRNet) |
+| Dashboard | Phân tích ảnh (YOLO + CSRNet) | Báo cáo & đánh giá |
 |---|---|---|
-| ![Dashboard](docs/media/screenshot-dashboard.png) | ![YOLO detections](docs/media/screenshot-yolo-detection.png) | ![CSRNet density](docs/media/screenshot-crowd-density.png) |
+| ![Dashboard](docs/media/screenshot-dashboard.png) | ![Phân tích ảnh](docs/media/screenshot-yolo-detection.png) | ![Báo cáo & đánh giá](docs/media/screenshot-evaluation-reports.png) |
 
 </details>
 
@@ -68,8 +68,8 @@ python -m pytest -m "not slow" --cov=src --cov-report=term-missing
 ```
 
 - **Test structure (`tests/` — 19 test files):** unit tests for detection/tiling, tracking, line crossing, zone monitoring, CSRNet/density analysis, shared `video_io`, CLI integration (`@pytest.mark.integration`), Hypothesis property-based invariants, evaluation metric verification & report integrity guards, bug regression tests, and headless Streamlit UI tests (`streamlit.testing.v1.AppTest`).
-- **Verified local run (`-m "not slow"`):** **135 passed, 1 skipped** (`@pytest.mark.slow` requires local ShanghaiTech dataset).
-- **Code coverage (`src/`):** **93%** overall (1,379 statements, 96 missed) using fake/stub YOLO & CSRNet models and synthetic OpenCV inputs; core non-UI modules reach **93%–100%** and `src/ui/` reaches **85%**.
+- **Verified local run (`-m "not slow"`):** **136 passed** (1 deselected `@pytest.mark.slow`, which requires the local ShanghaiTech dataset).
+- **Code coverage (`src/`):** **94%** overall (1,398 statements, 78 missed) using fake/stub YOLO & CSRNet models and synthetic OpenCV inputs; core non-UI modules reach **93%–100%** and `src/ui/` reaches **89%**.
 - **QA Documentation:**
   - [Test Plan](docs/testing/test-plan.md)
   - [Test Cases (Markdown)](docs/testing/test-cases.md) · [Test Cases (Excel CSV, utf-8-sig)](docs/testing/test-cases.csv)
@@ -81,7 +81,8 @@ python -m pytest -m "not slow" --cov=src --cov-report=term-missing
 
 - **[LIM-001](docs/testing/bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) (Model Limitation):** Pretrained COCO YOLO11s (even with 320×320 tiling) severely undercounts dense crowds (`MAE 408.49`, `bias -408.49` on ShanghaiTech Part A test). Use CSRNet for dense-crowd density estimation.
 - **[LIM-002](docs/testing/bug-reports/LIM-002-fixed-line-moving-camera.md) (Design Limitation):** `LineCounter` and `zone_monitor` anchor coordinates in image pixel space, assuming a stationary camera. Moving cameras or edited clips with scene cuts invalidate physical IN/OUT footfall counts (verified on `datasets/videos/linecrosser.mp4` in [phase7b_linecrosser_review.md](outputs/reports/phase7b_linecrosser_review.md)).
-- **[ENH-001](docs/testing/bug-reports/ENH-001-ui-zone-thresholds.md) (UI vs. CLI Parity):** The Streamlit Zone Monitoring page uses default thresholds (`near_full_ratio=0.8`, `1.0s` alert debounce/clear), whereas `scripts/monitor_zones.py` exposes CLI flags for all three.
+- **[ENH-001](docs/testing/bug-reports/ENH-001-ui-zone-thresholds.md) (UI vs. CLI Parity):** The Streamlit Zone Monitoring mode uses default thresholds (`near_full_ratio=0.8`, `1.0s` alert debounce/clear), whereas `scripts/monitor_zones.py` exposes CLI flags for all three.
+- **[ENH-003](docs/testing/bug-reports/ENH-003-single-pass-pipeline.md) (Single-Pass Video Pipeline):** The Streamlit **Giám sát video** page runs one selected mode at a time because each mode runs an independent tracker/pipeline pass.
 - *Fixed defects tracked in QA history:* [BUG-002](docs/testing/bug-reports/BUG-002-zone-name-case-sensitivity.md), [BUG-003](docs/testing/bug-reports/BUG-003-line-counter-vertical-docs-mismatch.md), and [BUG-004](docs/testing/bug-reports/BUG-004-csrnet-unclamped-negative-count.md) have been resolved and covered by regression tests.
 
 ## Phase 1: YOLO people detection
@@ -295,8 +296,8 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The dashboard provides colorful cards that open each module directly, while the sidebar keeps a quick page selector. It contains Dashboard, Image Analysis, Video Analysis, Tracking & Line Crossing, Crowd Density, Model Comparison, Zone Monitoring, and Evaluation & Reports. Uploads are processed in temporary folders and removed after each run; results can be downloaded from the page. Model objects are cached between interactions. Choose CPU by default, or GPU 0 when PyTorch detects CUDA.
+The dashboard provides 3 quick-launch cards while the sidebar keeps a 4-section selector: **Dashboard**, **Phân tích ảnh**, **Giám sát video**, and **Báo cáo & đánh giá**. Uploads are processed in temporary folders and removed after each run; results can be downloaded from the page. Model objects are cached between interactions. Choose CPU by default, or GPU 0 when PyTorch detects CUDA.
 
-In Zone Monitoring, upload a representative video frame, click polygon vertices on the preview, set the zone name and capacity, then save the polygon and configuration. Each zone status is normal below 80%, near-full from 80% through capacity, and over-capacity above capacity. The page shows the annotated video, per-zone occupancy chart, alerts, and downloadable CSV files. Keep People Counting (YOLO/ByteTrack) and CSRNet Crowd Density results separate.
-
-Evaluation & Reports now builds a session report from analyses run through the app; it does not load old reports from `outputs/`. Each run records its input name and result metrics. Model Comparison reports MAE/RMSE across images where ground truth was entered, and Line Crossing records IN/OUT errors when manual ground truth is supplied. Download the current session report as JSON or CSV before closing the app; session history is held in Streamlit session state.
+- **Phân tích ảnh** unifies single-image YOLO people detection, CSRNet density estimation, side-by-side comparison (when both toggles are enabled), and an optional ground-truth error expander (`So sánh với số thật`). When both models run, `assess_model_compatibility(yolo_count, csrnet_count)` issues a neutral divergence warning only when both `ratio > 1.5` (`COMPAT_RATIO_THRESHOLD`) and `abs(yolo - csrnet) > 10` (`COMPAT_MIN_ABS_DIFF`) hold—these are **uncalibrated heuristic thresholds** intended to flag large disagreements without recommending one model over the other.
+- **Giám sát video** uses a shared video uploader and a single-mode radio (`Chỉ phát hiện`, `Theo dõi (ByteTrack)`, `Đếm vượt vạch`, `Giám sát vùng`, `Mật độ CSRNet (lấy mẫu)`). Each mode runs its own tracker/pipeline pass ([ENH-003](docs/testing/bug-reports/ENH-003-single-pass-pipeline.md)), while ROI polygons in `Giám sát vùng` are preserved across mode switches and stale video results are cleared when switching modes or uploading a new file. In `Giám sát vùng`, upload a representative video frame, click polygon vertices on the preview, set the zone name and capacity, then save the polygon and configuration (normal `<80%`, near-full `80%–100%`, over-capacity `>100%`).
+- **Báo cáo & đánh giá** builds a session report from analyses run through the app (keeping module identifiers `"Image / YOLO"`, `"Crowd Density / Image"`, `"Model Comparison"`, `"Video Detection / YOLO"`, `"Tracking"`, `"Line Crossing"`, `"Zone Monitoring"`, and `"Crowd Density / Video"` for report consistency); it does not load old reports from `outputs/`. Download the current session report as JSON or CSV before closing the app; session history is held in Streamlit session state.
