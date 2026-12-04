@@ -107,7 +107,7 @@ def configure_sidebar() -> tuple[str, float, float, int, str, str]:
     devices = ["CPU"] + (["GPU 0"] if torch.cuda.is_available() else [])
     selected_device = st.sidebar.selectbox("Thiết bị", devices)
     device = "cpu" if selected_device == "CPU" else "0"
-    st.sidebar.caption("CSRNet là module density riêng, không cộng kết quả với YOLO/ByteTrack.")
+    st.sidebar.caption("Phạm vi: camera cố định, mật độ thưa đến vừa (YOLO11s + ByteTrack).")
     return page, confidence, iou, image_size, device, weights
 
 

@@ -27,9 +27,9 @@ def page_dashboard() -> None:
     st.markdown(
         """
         <div style="padding:30px 34px;border-radius:18px;background:#0c1224;border:1px solid #1c2442;color:#e9edf7;margin-bottom:20px">
-          <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8ab4ff;font-weight:700">AI people counting & crowd analysis</div>
+          <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8ab4ff;font-weight:700">Fixed-camera people flow &amp; capacity monitoring</div>
           <div style="font-size:38px;font-weight:800;line-height:1.15;margin-top:10px;color:#f3ece0;font-family:'Cormorant Garamond',Georgia,serif">CrowdVision</div>
-          <div style="font-size:16px;color:#c6d0e4;max-width:760px;margin-top:10px">Phân tích con người bằng hai hướng AI độc lập: YOLO + ByteTrack cho detection/tracking, CSRNet cho mật độ đám đông.</div>
+          <div style="font-size:16px;color:#c6d0e4;max-width:760px;margin-top:10px">Giám sát lưu lượng vào/ra và sức chứa tại điểm cố định (cổng trường, lối vào) bằng pipeline một lượt YOLO11s + ByteTrack.</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -44,21 +44,21 @@ def page_dashboard() -> None:
         (
             "IMAGE ANALYSIS",
             "Phân tích ảnh",
-            "Đếm từng người bằng YOLO, ước lượng mật độ CSRNet, hoặc bật cả hai để đối chiếu và so với số thật.",
+            "Phát hiện và đếm từng người trên ảnh bằng YOLO11s; đối chiếu sai số với ground truth.",
             "Phân tích ảnh",
             "#2563eb",
         ),
         (
-            "VIDEO MONITORING",
+            "SINGLE-PASS VIDEO",
             "Giám sát video",
-            "Phát hiện, theo dõi ByteTrack, đếm vượt vạch, giám sát vùng ROI hoặc lấy mẫu mật độ CSRNet theo từng chế độ.",
+            "Pipeline một lượt: YOLO -> ByteTrack -> đếm vượt vạch IN/OUT -> giám sát vùng ROI & cảnh báo.",
             "Giám sát video",
             "#0891b2",
         ),
         (
             "REPORTS",
             "Báo cáo & đánh giá",
-            "Xem tổng hợp và tải xuống báo cáo từ các lượt phân tích ảnh và video trong phiên làm việc.",
+            "Xem tổng hợp, đối chiếu sai số IN/OUT và tải xuống báo cáo JSON/CSV trong phiên làm việc.",
             "Báo cáo & đánh giá",
             "#475569",
         ),

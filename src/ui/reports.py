@@ -29,24 +29,27 @@ def page_evaluation_reports() -> None:
 
     comparisons = [
         report["metrics"] for report in reports
-        if report["module"] == "Model Comparison" and "ground_truth" in report["metrics"]
+        if report["module"] in {"Model Comparison", "Image / YOLO"} and "ground_truth" in report["metrics"]
     ]
     if comparisons:
         st.subheader("Sai số trên các ảnh có ground truth nhập trong phiên này")
         rows = []
         for model, error_key in (("YOLO", "yolo_signed_error"), ("CSRNet", "csrnet_signed_error")):
-            errors = [float(item[error_key]) for item in comparisons]
+            errors = [float(item[error_key]) for item in comparisons if error_key in item]
+            if not errors:
+                continue
             rows.append({
                 "Model": model,
                 "Images": len(errors),
                 "MAE": sum(abs(error) for error in errors) / len(errors),
                 "RMSE": math.sqrt(sum(error * error for error in errors) / len(errors)),
             })
-        st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, width="stretch")
+        if rows:
+            st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, width="stretch")
 
     line_runs = [
         report["metrics"] for report in reports
-        if report["module"] == "Line Crossing" and "ground_truth_IN" in report["metrics"]
+        if report["module"] in {"Line Crossing", "Video Monitoring"} and "ground_truth_IN" in report["metrics"]
     ]
     if line_runs:
         st.subheader("Đối chiếu line crossing với ground truth thủ công")
