@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,19 +15,24 @@ from streamlit.testing.v1 import AppTest
 from src.detection.detector import Detection
 from src.tracking.tracker import TrackedPerson
 from src.ui import common as ui_common
+from src.ui.image_analysis import COMPAT_MIN_ABS_DIFF, COMPAT_RATIO_THRESHOLD, assess_model_compatibility
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 APP_PATH = str(PROJECT_ROOT / "app.py")
 
 ALL_PAGES = [
     "Dashboard",
-    "Image Analysis",
-    "Video Analysis",
-    "Tracking & Line Crossing",
-    "Crowd Density",
-    "Model Comparison",
-    "Zone Monitoring",
-    "Evaluation & Reports",
+    "Phân tích ảnh",
+    "Giám sát video",
+    "Báo cáo & đánh giá",
+]
+
+VIDEO_MODES = [
+    "Chỉ phát hiện",
+    "Theo dõi (ByteTrack)",
+    "Đếm vượt vạch",
+    "Giám sát vùng",
+    "Mật độ CSRNet (lấy mẫu)",
 ]
 
 
@@ -43,10 +49,13 @@ class _FakeUpload:
 class _FakeCSRNet:
     device = "cpu"
 
+    def __init__(self, count: float = 12.5) -> None:
+        self._count = count
+
     def predict_rgb(self, rgb: np.ndarray):
         return SimpleNamespace(
-            count=12.5,
-            density_map=np.full((8, 8), 12.5 / 64.0, dtype=np.float32),
+            count=self._count,
+            density_map=np.full((8, 8), self._count / 64.0, dtype=np.float32),
             image_rgb=rgb,
         )
 
@@ -57,6 +66,48 @@ def _png_bytes(height: int = 64, width: int = 64) -> bytes:
     return buf.tobytes()
 
 
+def test_assess_model_compatibility_boundaries() -> None:
+    assert COMPAT_RATIO_THRESHOLD == 1.5
+    assert COMPAT_MIN_ABS_DIFF == 10
+
+    both_zero = assess_model_compatibility(0, 0)
+    assert both_zero.status == "aligned"
+    assert both_zero.warning is None
+
+    one_zero_at_threshold = assess_model_compatibility(0, 10)
+    assert one_zero_at_threshold.status == "aligned"
+    assert one_zero_at_threshold.warning is None
+
+    one_zero_above_threshold = assess_model_compatibility(0, 11)
+    assert one_zero_above_threshold.status == "divergent"
+    assert one_zero_above_threshold.warning is not None
+    assert "Kết quả có thể không chắc chắn" in one_zero_above_threshold.warning
+
+    one_zero_swapped = assess_model_compatibility(11, 0)
+    assert one_zero_swapped.status == "divergent"
+    assert one_zero_swapped.warning is not None
+
+    exact_ratio = assess_model_compatibility(22, 33)  # 33 / 22 == 1.5, abs_diff == 11
+    assert exact_ratio.status == "aligned"
+    assert exact_ratio.warning is None
+
+    exact_abs_diff = assess_model_compatibility(10, 20)  # ratio == 2.0, abs_diff == 10
+    assert exact_abs_diff.status == "aligned"
+    assert exact_abs_diff.warning is None
+
+    above_both = assess_model_compatibility(20, 31)  # ratio == 1.55, abs_diff == 11
+    above_both_swapped = assess_model_compatibility(31, 20)
+    assert above_both.status == "divergent"
+    assert above_both_swapped.status == "divergent"
+    assert above_both.abs_diff == pytest.approx(above_both_swapped.abs_diff)
+    assert above_both.ratio == pytest.approx(above_both_swapped.ratio)
+
+    for bad_a, bad_b in [(None, 5), (5, None), (-1, 10), (10, -0.1), (math.nan, 5), (math.inf, 5)]:
+        invalid = assess_model_compatibility(bad_a, bad_b)
+        assert invalid.status == "invalid"
+        assert invalid.warning is None
+
+
 @pytest.mark.integration
 def test_ui_boots_on_dashboard_and_navigates_all_pages() -> None:
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
@@ -64,6 +115,7 @@ def test_ui_boots_on_dashboard_and_navigates_all_pages() -> None:
     assert not at.exception
     assert at.sidebar.selectbox(key="navigation_page").value == "Dashboard"
     assert at.metric[0].value == "0"
+    assert len([b for b in at.button if b.key and b.key.startswith("open_")]) == 3
 
     for page in ALL_PAGES[1:]:
         at.sidebar.selectbox(key="navigation_page").set_value(page).run()
@@ -75,17 +127,17 @@ def test_ui_boots_on_dashboard_and_navigates_all_pages() -> None:
 def test_ui_dashboard_card_opens_target_page() -> None:
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
 
-    at.button(key="open_image_analysis").click().run()
+    at.button(key="open_phân_tích_ảnh").click().run()
 
     assert not at.exception
-    assert at.session_state["navigation_page"] == "Image Analysis"
-    assert at.title[0].value == "Image Analysis"
+    assert at.session_state["navigation_page"] == "Phân tích ảnh"
+    assert at.title[0].value == "Phân tích ảnh"
 
 
 @pytest.mark.integration
 def test_ui_evaluation_reports_empty_populated_and_clear() -> None:
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    at.sidebar.selectbox(key="navigation_page").set_value("Evaluation & Reports").run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Báo cáo & đánh giá").run()
 
     assert not at.exception
     assert "Chưa có báo cáo trong phiên này" in at.info[0].value
@@ -139,7 +191,7 @@ def test_ui_evaluation_reports_empty_populated_and_clear() -> None:
 
 
 @pytest.mark.integration
-def test_ui_image_analysis_and_model_comparison_with_fake_models(
+def test_ui_image_analysis_modes_and_compatibility_warning(
     monkeypatch: pytest.MonkeyPatch,
     fake_detector_factory: Callable[..., object],
 ) -> None:
@@ -149,30 +201,39 @@ def test_ui_image_analysis_and_model_comparison_with_fake_models(
         "src.ui.image_analysis.get_detector",
         lambda *_a, **_kw: fake_detector_factory([Detection(5, 5, 25, 45, 0.91)]),
     )
-    monkeypatch.setattr("src.ui.image_analysis.get_csrnet", lambda *_a, **_kw: _FakeCSRNet())
-    monkeypatch.setattr(
-        "src.ui.model_comparison.get_detector",
-        lambda *_a, **_kw: fake_detector_factory([Detection(5, 5, 25, 45, 0.91)]),
-    )
-    monkeypatch.setattr("src.ui.model_comparison.get_csrnet", lambda *_a, **_kw: _FakeCSRNet())
+    monkeypatch.setattr("src.ui.image_analysis.get_csrnet", lambda *_a, **_kw: _FakeCSRNet(count=25.0))
 
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    at.sidebar.selectbox(key="navigation_page").set_value("Image Analysis").run()
-    at.button[0].click().run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Phân tích ảnh").run()
+
+    # 1. YOLO only (default)
+    at.button(key="run_image_analysis").click().run()
     assert not at.exception
     assert at.metric[0].value == "1"
+    assert at.session_state["run_reports"][0]["module"] == "Image / YOLO"
 
-    at.radio[0].set_value("CSRNet — ước lượng mật độ").run()
-    at.button[0].click().run()
+    # 2. Neither enabled -> warning
+    at.checkbox(key="image_use_yolo").uncheck().run()
     assert not at.exception
-    assert at.metric[0].value == "12.5"
+    assert any("Hãy bật ít nhất một mô hình" in w.value for w in at.warning)
+    assert "image_result" not in at.session_state
 
-    at.sidebar.selectbox(key="navigation_page").set_value("Model Comparison").run()
-    at.number_input[0].set_value(10).run()
-    at.checkbox[0].check().run()
-    at.button[0].click().run()
+    # 3. CSRNet only
+    at.checkbox(key="image_use_csrnet").check().run()
+    at.button(key="run_image_analysis").click().run()
+    assert not at.exception
+    assert at.metric[0].value == "25.0"
+    assert at.session_state["run_reports"][0]["module"] == "Crowd Density / Image"
+
+    # 4. Both YOLO and CSRNet + ground truth -> Model Comparison + divergence warning
+    at.checkbox(key="image_use_yolo").check().run()
+    at.checkbox(key="image_has_ground_truth").check().run()
+    at.number_input(key="image_ground_truth").set_value(10).run()
+    at.button(key="run_image_analysis").click().run()
     assert not at.exception
     assert len(at.session_state["run_reports"]) == 3
+    assert at.session_state["run_reports"][0]["module"] == "Model Comparison"
+    assert any("Hai mô hình cho kết quả lệch nhau" in w.value for w in at.warning)
 
 
 @pytest.mark.integration
@@ -183,7 +244,7 @@ def test_ui_handles_corrupt_image_and_model_runtime_error_gracefully(
     monkeypatch.setattr(st, "file_uploader", lambda *_a, **_kw: bad_upload)
 
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    at.sidebar.selectbox(key="navigation_page").set_value("Image Analysis").run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Phân tích ảnh").run()
     assert not at.exception
     assert len(at.error) == 1
     assert "Không đọc được ảnh" in at.error[0].value
@@ -196,15 +257,15 @@ def test_ui_handles_corrupt_image_and_model_runtime_error_gracefully(
 
     monkeypatch.setattr("src.ui.image_analysis.get_detector", _boom)
     at2 = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    at2.sidebar.selectbox(key="navigation_page").set_value("Image Analysis").run()
-    at2.button[0].click().run()
+    at2.sidebar.selectbox(key="navigation_page").set_value("Phân tích ảnh").run()
+    at2.button(key="run_image_analysis").click().run()
     assert not at2.exception
     assert len(at2.error) == 1
     assert "stub model failure" in at2.error[0].value
 
 
 @pytest.mark.integration
-def test_ui_video_tracking_density_and_zone_monitoring_flows(
+def test_ui_video_monitoring_all_five_modes_and_roi_persistence(
     short_video: Path,
     monkeypatch: pytest.MonkeyPatch,
     fake_detector_factory: Callable[..., object],
@@ -219,40 +280,55 @@ def test_ui_video_tracking_density_and_zone_monitoring_flows(
         "src.ui.video_analysis.get_detector",
         lambda *_a, **_kw: fake_detector_factory([Detection(10, 10, 30, 50, 0.9)]),
     )
-    monkeypatch.setattr("src.ui.tracking.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
-    monkeypatch.setattr("src.ui.crowd_density.get_csrnet", lambda *_a, **_kw: _FakeCSRNet())
-    monkeypatch.setattr("src.ui.zone_monitoring.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
-    # Disable third-party streamlit-image-coordinates widget so AppTest exercises the JSON fallback path.
-    monkeypatch.setattr("src.ui.zone_monitoring.streamlit_image_coordinates", None)
+    monkeypatch.setattr("src.ui.video_analysis.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
+    monkeypatch.setattr("src.ui.video_analysis.get_csrnet", lambda *_a, **_kw: _FakeCSRNet())
+    monkeypatch.setattr("src.ui.video_analysis.streamlit_image_coordinates", None)
 
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Giám sát video").run()
+    assert not at.exception
+    assert any("ENH-003" in info.value for info in at.info)
 
-    at.sidebar.selectbox(key="navigation_page").set_value("Video Analysis").run()
-    at.button[0].click().run()
+    # 1. Chỉ phát hiện
+    at.button(key="run_video_detection").click().run()
     assert not at.exception
     assert at.metric[0].value == "5"
+    assert at.session_state["run_reports"][0]["module"] == "Video Detection / YOLO"
 
-    at.sidebar.selectbox(key="navigation_page").set_value("Tracking & Line Crossing").run()
-    at.radio[0].set_value("Line Crossing IN/OUT").run()
-    at.radio[1].set_value("Ngang").run()
-    at.checkbox[0].check().run()
-    at.number_input[0].set_value(1).run()
-    at.number_input[1].set_value(0).run()
-    at.button[0].click().run()
+    # 2. Theo dõi (ByteTrack) — switching mode clears stale video_result
+    at.radio(key="video_mode").set_value("Theo dõi (ByteTrack)").run()
+    assert "video_result" not in at.session_state
+    at.button(key="run_video_tracking").click().run()
+    assert not at.exception
+    assert at.session_state["run_reports"][0]["module"] == "Tracking"
+
+    # 3. Đếm vượt vạch
+    at.radio(key="video_mode").set_value("Đếm vượt vạch").run()
+    at.radio(key="line_orientation").set_value("Ngang").run()
+    at.checkbox(key="line_compare_truth").check().run()
+    at.number_input(key="line_truth_in").set_value(1).run()
+    at.number_input(key="line_truth_out").set_value(0).run()
+    at.button(key="run_line_crossing").click().run()
     assert not at.exception
     assert at.metric[0].value == "1"  # IN
+    assert at.session_state["run_reports"][0]["module"] == "Line Crossing"
 
-    at.sidebar.selectbox(key="navigation_page").set_value("Crowd Density").run()
-    at.radio[0].set_value("Video").run()
-    at.button[0].click().run()
+    # 4. Giám sát vùng — add pending ROI point, switch mode, switch back and verify ROI state persists
+    at.radio(key="video_mode").set_value("Giám sát vùng").run()
     assert not at.exception
+    at.session_state["roi_pending_points"] = [[0.1, 0.1], [0.5, 0.1], [0.5, 0.5]]
+    at.button(key="run_zone_monitoring").click().run()
+    assert not at.exception
+    assert at.session_state["run_reports"][0]["module"] == "Zone Monitoring"
 
-    at.sidebar.selectbox(key="navigation_page").set_value("Zone Monitoring").run()
+    # 5. Mật độ CSRNet (lấy mẫu)
+    at.radio(key="video_mode").set_value("Mật độ CSRNet (lấy mẫu)").run()
+    assert "video_result" not in at.session_state
+    assert at.session_state["roi_pending_points"] == [[0.1, 0.1], [0.5, 0.1], [0.5, 0.5]]
+    at.button(key="run_csrnet_video").click().run()
     assert not at.exception
-    run_zone_btn = [b for b in at.button if b.label == "Chạy Zone Monitoring"][0]
-    run_zone_btn.click().run()
-    assert not at.exception
-    assert len(at.session_state["run_reports"]) == 4
+    assert at.session_state["run_reports"][0]["module"] == "Crowd Density / Video"
+    assert len(at.session_state["run_reports"]) == 5
 
 
 def test_ui_common_helpers_and_error_handling(short_video: Path, tmp_path: Path) -> None:
@@ -293,10 +369,11 @@ def test_ui_zone_json_fallback_validation_and_report_downloads(
 ) -> None:
     video_upload = _FakeUpload("clip.mp4", short_video.read_bytes())
     monkeypatch.setattr(st, "file_uploader", lambda *_a, **_kw: video_upload)
-    monkeypatch.setattr("src.ui.zone_monitoring.streamlit_image_coordinates", None)
+    monkeypatch.setattr("src.ui.video_analysis.streamlit_image_coordinates", None)
 
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    at.sidebar.selectbox(key="navigation_page").set_value("Zone Monitoring").run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Giám sát video").run()
+    at.radio(key="video_mode").set_value("Giám sát vùng").run()
 
     # Inject malformed JSON into the fallback editor and apply.
     at.text_area(key="zone_json_fallback").set_value("{bad json").run()
@@ -306,7 +383,7 @@ def test_ui_zone_json_fallback_validation_and_report_downloads(
     assert len(at.error) == 1
     assert "Cấu hình ROI chưa hợp lệ" in at.error[0].value
 
-    # Verify Evaluation & Reports renders valid downloadable JSON and CSV when populated.
+    # Verify Báo cáo & đánh giá renders valid downloadable JSON and CSV when populated.
     at.session_state["run_reports"] = [
         {
             "timestamp": "2026-12-03T10:00:00+07:00",
@@ -315,7 +392,7 @@ def test_ui_zone_json_fallback_validation_and_report_downloads(
             "metrics": {"predicted_count": 4},
         }
     ]
-    at.sidebar.selectbox(key="navigation_page").set_value("Evaluation & Reports").run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Báo cáo & đánh giá").run()
     assert not at.exception
     downloads = at.get("download_button")
     assert len(downloads) == 2
