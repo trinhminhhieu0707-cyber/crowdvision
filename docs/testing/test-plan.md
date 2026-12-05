@@ -80,5 +80,6 @@
 - **Phạm vi sản phẩm & đám đông dày (`LIM-001`, `LIM-002`):** Ứng dụng Streamlit nhắm đến **camera cố định, đám đông mật độ thưa đến vừa** (cổng trường, lối vào); **đám đông dày không được hỗ trợ trong giao diện chính (`LIM-001`)**. Module CSRNet (`src/crowd_counting/`) vẫn được giữ nguyên làm công cụ nghiên cứu/đánh giá và kiểm thử lõi.
 - **Kiểm thử tự động với model thật ngoài `@pytest.mark.slow`:** Toàn bộ 143 test chạy nhanh đều dùng `FakeDetector`, `FakeTracker` hoặc checkpoint `CSRNet` tổng hợp; độ chính xác của mô hình thật trên dữ liệu thực tế chỉ được kiểm chứng qua đánh giá ShanghaiTech Part A (`outputs/`) và 1 test `@pytest.mark.slow` mặc định skip khi thiếu dataset.
 - **Phát lại video trong trình duyệt thật (`BUG-006`):** `AppTest` kiểm tra được việc UI gọi chuyển mã/fallback không crash và giữ nút tải, nhưng không tự động hóa được việc giải mã/phát lại luồng H.264 bên trong thẻ `<video>` của trình duyệt thật.
+- **Hiệu chuẩn ngưỡng Confidence / IoU trên nhiều ảnh (`ENH-002`):** Số liệu độ nhạy hiện mới ghi nhận trên 1 ảnh (`CrossWalk_(5465840138).jpg`); việc hiệu chuẩn bộ ngưỡng mặc định trên nhiều ảnh đa dạng chưa được tự động hóa.
 - **Thao tác click chuột vẽ polygon ROI:** Chưa phủ tương tác click/kéo trên widget JS `streamlit-image-coordinates` ở mục `Giám sát video` cũng như cửa sổ OpenCV GUI của `scripts/configure_zones.py`.
 
