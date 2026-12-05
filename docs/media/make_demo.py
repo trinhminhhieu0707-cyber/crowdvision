@@ -160,12 +160,9 @@ def main() -> None:
                 page.locator('[data-testid="stFileUploader"] input[type="file"]').first.set_input_files(str(INPUT_VIDEO))
                 page.locator('h3:has-text("② Khu vực")').first.wait_for(state="visible", timeout=20000)
                 _wait_for_streamlit_idle(page)
-                end_input = page.locator('input[aria-label*="Kết thúc ở"]').first
+                end_input = page.locator('input[aria-label*="Kết thúc"]').first
                 end_input.fill("2.0")
                 end_input.press("Enter")
-                _wait_for_streamlit_idle(page)
-                zone_checkbox = page.locator("label").filter(has_text="Bật giám sát vùng").first
-                zone_checkbox.click()
                 _wait_for_streamlit_idle(page)
                 page.locator('h3:has-text("② Khu vực")').first.evaluate("el => el.scrollIntoView({block: 'start'})")
                 page.wait_for_timeout(400)
