@@ -68,7 +68,7 @@ python -m pytest -m "not slow" --cov=src --cov-report=term-missing
 
 - **Test structure (`tests/` — 22 test files):** unit & differential tests for the single-pass monitoring pipeline (`src/pipeline/`), pure UI zone geometry helpers (`src/ui/zone_helpers.py`), H.264 browser transcoding (`src/video_transcode.py`), detection/tiling, tracking, line crossing, zone monitoring, CSRNet/density analysis (research module), shared `video_io`, CLI integration (`@pytest.mark.integration`), Hypothesis property-based invariants, evaluation metric verification & report integrity guards, bug regression tests, and headless Streamlit UI tests (`streamlit.testing.v1.AppTest`).
 - **Verified local run (`-m "not slow"`):** **143 passed** (1 deselected `@pytest.mark.slow`, which requires the local ShanghaiTech dataset).
-- **Code coverage (`src/`):** **95%** overall (1,415 statements, 77 missed) using fake/stub models and synthetic OpenCV inputs; `src/pipeline/`, `src/video_transcode.py`, and `src/ui/zone_helpers.py` reach **100%**, core non-UI modules reach **93%–100%**, and `src/ui/` reaches **87%**.
+- **Code coverage (`src/`):** **95%** overall (1,400 statements, 68 missed) using fake/stub models and synthetic OpenCV inputs; `src/pipeline/`, `src/video_transcode.py`, `src/ui/reports.py`, and `src/ui/zone_helpers.py` reach **100%**, core non-UI modules reach **93%–100%**, and `src/ui/` reaches **88%**.
 - **QA Documentation:**
   - [Test Plan](docs/testing/test-plan.md)
   - [Test Cases (Markdown)](docs/testing/test-cases.md) · [Test Cases (Excel CSV, utf-8-sig)](docs/testing/test-cases.csv)

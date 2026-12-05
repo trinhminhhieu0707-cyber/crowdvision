@@ -19,7 +19,7 @@ Lệnh đã chạy:
 - **XFail:** **0**
 - **Fail:** **0**
 - **Deselected / Skip:** **1** (`test_evaluate_real_models_on_shanghaitech_subset_slow`)
-- **Thời gian chạy:** `42.03s`
+- **Thời gian chạy:** `44.08s`
 
 ---
 
@@ -46,14 +46,14 @@ src\tracking\__init__.py               2      0   100%
 src\tracking\tracker.py              101      0   100%
 src\ui\__init__.py                     0      0   100%
 src\ui\common.py                      91      6    93%   16-17, 45, 52-53, 70
-src\ui\paths.py                        4      0   100%
-src\ui\reports.py                     44      9    80%   57-72
-src\ui\video_analysis.py             279     50    82%   128, 166-169, 173, 206, 208-211, 230-234, 238-239, 256-293, 416-417, 501-502, 509
+src\ui\paths.py                        2      0   100%
+src\ui\reports.py                     32      0   100%
+src\ui\video_analysis.py             278     50    82%   127, 165-168, 172, 205, 207-210, 229-233, 237-238, 255-292, 415-416, 500-501, 508
 src\ui\zone_helpers.py                77      0   100%
 src\video_io.py                       43      3    93%   39, 42, 59
 src\video_transcode.py                21      0   100%
 ----------------------------------------------------------------
-TOTAL                               1415     77    95%
+TOTAL                               1400     68    95%
 ```
 
 | Nhóm module | Trước (`BUG-006` + `ENH-002`) | Sau (`feature/ui-redesign`) |
@@ -61,8 +61,8 @@ TOTAL                               1415     77    95%
 | `src/pipeline/` | **100%** *(84 stmts, 0 missed)* | **100%** *(84 stmts, 0 missed)* |
 | `src/video_transcode.py` | **100%** *(21 stmts, 0 missed)* | **100%** *(21 stmts, 0 missed)* |
 | `src/ui/zone_helpers.py` | — | **100%** *(77 stmts, 0 missed)* |
-| `src/ui/` | **88%** *(440 stmts, 54 missed)* | **87%** *(495 stmts, 65 missed)* |
-| **Tổng toàn `src/`** | **95%** *(1,360 stmts, 66 missed)* | **95%** *(1,415 stmts, 77 missed)* |
+| `src/ui/` | **88%** *(440 stmts, 54 missed)* | **88%** *(480 stmts, 56 missed)* |
+| **Tổng toàn `src/`** | **95%** *(1,360 stmts, 66 missed)* | **95%** *(1,400 stmts, 68 missed)* |
 
 ---
 
