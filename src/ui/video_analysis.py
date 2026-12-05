@@ -11,6 +11,7 @@ import streamlit as st
 
 from src.pipeline import process_monitoring_video
 from src.tracking import PersonTracker
+from src.video_transcode import ensure_browser_playable
 from src.ui.common import (
     ROOT,
     ZONE_CONFIG,
@@ -286,10 +287,17 @@ def page_video_analysis(device: str, weights: str, confidence: float, iou: float
                         record_run_report("Video Monitoring", upload.name, metrics)
                         latest_ts = st.session_state["run_reports"][0]["timestamp"]
 
+                        raw_bytes = destination.read_bytes()
+                        playable_path = ensure_browser_playable(destination)
+                        transcode_ok = playable_path != destination
+                        playable_bytes = playable_path.read_bytes() if transcode_ok else raw_bytes
+
                         st.session_state["video_result"] = {
                             "signature": signature,
                             "report_timestamp": latest_ts,
-                            "video": destination.read_bytes(),
+                            "video": playable_bytes,
+                            "raw_video": raw_bytes,
+                            "transcode_ok": transcode_ok,
                             "frames": summary.processed_frames,
                             "fps": summary.average_processing_fps,
                             "source_fps": summary.source_fps,
@@ -311,6 +319,8 @@ def page_video_analysis(device: str, weights: str, confidence: float, iou: float
         return
 
     st.subheader("4. Kết quả giám sát")
+    if not result.get("transcode_ok", True):
+        st.warning("Không chuyển mã H.264 để phát trực tiếp trên trình duyệt được; bạn vẫn có thể tải video gốc bên dưới.")
     st.video(result["video"])
     st.caption(f"Đã xử lý {result['frames']} khung hình · {result['fps']:.1f} FPS (nguồn {result['source_fps']:.1f} FPS)")
 
@@ -378,9 +388,11 @@ def page_video_analysis(device: str, weights: str, confidence: float, iou: float
             st.warning("Có cảnh báo vượt sức chứa.")
             st.dataframe(alerts, hide_index=True, width="stretch")
 
+        raw_download = result.get("raw_video", result["video"])
         d1, d2, d3 = st.columns(3)
-        d1.download_button("Tải video kết quả", result["video"], "video_monitoring.mp4", "video/mp4")
+        d1.download_button("Tải video gốc", raw_download, "video_monitoring.mp4", "video/mp4")
         d2.download_button("Tải CSV vùng (_zones.csv)", result["zones_csv"], "video_monitoring_zones.csv", "text/csv")
         d3.download_button("Tải CSV cảnh báo (_alerts.csv)", result["alerts_csv"], "video_monitoring_alerts.csv", "text/csv")
     else:
-        st.download_button("Tải video kết quả", result["video"], "video_monitoring.mp4", "video/mp4")
+        raw_download = result.get("raw_video", result["video"])
+        st.download_button("Tải video gốc", raw_download, "video_monitoring.mp4", "video/mp4")
