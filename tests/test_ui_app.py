@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -128,46 +127,58 @@ def test_ui_handles_corrupt_video_and_requires_area_option(
 
 
 @pytest.mark.integration
-def test_ui_zone_fallback_manual_add_delete_and_json_import_export(
+def test_ui_two_column_layout_empty_zones_clear_all_and_video_switch(
     short_video: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    video_upload = _FakeUpload("clip.mp4", short_video.read_bytes())
-    monkeypatch.setattr(st, "file_uploader", lambda label, *_a, **_kw: None if "JSON" in label else video_upload)
+    video_bytes = short_video.read_bytes()
+    current_upload = {"file": _FakeUpload("clip_a.mp4", video_bytes)}
+    monkeypatch.setattr(st, "file_uploader", lambda *_a, **_kw: current_upload["file"])
     monkeypatch.setattr("src.ui.video_analysis.streamlit_image_coordinates", None)
 
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    assert not at.exception
     assert any(".venv" in w.value for w in at.warning)
 
-    # 1. Create rectangle zone from manual normalized coordinates & add it
-    at.text_area(key="zone_fallback_coords").set_value("0.1, 0.1\n0.6, 0.7").run()
+    # Step 2 has 2-column layout with sticky preview anchor and preview image
+    assert len(at.columns) >= 2
+    assert any("cv-sticky-preview-anchor" in m.value for m in at.markdown)
+    assert len(at.get("image")) >= 1
+
+    # Zones start empty in each new session (not loaded from configs/zones*.json)
+    assert at.session_state["zones"] == []
+
+    # Add two zones using manual normalized coordinates
+    for name, coords in [("Cổng A", "0.1, 0.1\n0.4, 0.5"), ("Sảnh B", "0.5, 0.2\n0.9, 0.8")]:
+        at.text_area(key="zone_fallback_coords").set_value(coords).run()
+        at.button(key="apply_manual_coords").click().run()
+        assert not at.exception
+        at.text_input(key="roi_draft_name").set_value(name).run()
+        at.number_input(key="roi_draft_capacity").set_value(12).run()
+        at.button(key="add_or_save_zone").click().run()
+        assert not at.exception
+
+    assert [z["name"] for z in at.session_state["zones"]] == ["Cổng A", "Sảnh B"]
+
+    # Delete one zone via card button, then clear all via "Xóa tất cả vùng"
+    at.button(key="del_zone_0").click().run()
+    assert [z["name"] for z in at.session_state["zones"]] == ["Sảnh B"]
+
+    at.button(key="clear_all_zones").click().run()
+    assert not at.exception
+    assert at.session_state["zones"] == []
+
+    # Add a zone again, then switch video -> zones must reset to empty
+    at.text_area(key="zone_fallback_coords").set_value("0.1, 0.1\n0.6, 0.6").run()
     at.button(key="apply_manual_coords").click().run()
-    assert not at.exception
-    assert len(at.session_state["roi_pending_points"]) == 4
-
-    at.text_input(key="roi_draft_name").set_value("Cổng A").run()
-    at.number_input(key="roi_draft_capacity").set_value(12).run()
+    at.text_input(key="roi_draft_name").set_value("Tạm").run()
     at.button(key="add_or_save_zone").click().run()
-    assert not at.exception
-    assert any(z["name"] == "Cổng A" for z in at.session_state["zone_config"]["zones"])
+    assert len(at.session_state["zones"]) == 1
 
-    # 2. Delete the newly added zone via card delete button
-    del_buttons = [b for b in at.button if b.key and b.key.startswith("del_zone_")]
-    del_buttons[-1].click().run()
+    current_upload["file"] = _FakeUpload("clip_b.mp4", video_bytes)
+    at.run()
     assert not at.exception
-    assert all(z["name"] != "Cổng A" for z in at.session_state["zone_config"]["zones"])
-
-    # 3. Invalid JSON import shows friendly error; valid JSON updates zone_config
-    at.text_area(key="zone_json_import_text").set_value("{bad json").run()
-    at.button(key="import_zones_json").click().run()
-    assert not at.exception
-    assert any("Cấu hình ROI chưa hợp lệ" in e.value for e in at.error)
-
-    valid_json = json.dumps({"zones": [{"name": "Sảnh", "capacity": 8, "polygon": [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9]]}]})
-    at.text_area(key="zone_json_import_text").set_value(valid_json).run()
-    at.button(key="import_zones_json").click().run()
-    assert not at.exception
-    assert [z["name"] for z in at.session_state["zone_config"]["zones"]] == ["Sảnh"]
+    assert at.session_state["zones"] == []
 
 
 @pytest.mark.integration
@@ -180,13 +191,21 @@ def test_ui_single_pass_monitoring_kpi_ground_truth_and_transcode_fallback(
     video_upload = _FakeUpload("clip.mp4", short_video.read_bytes())
     frames = [[tracked_person_factory(track_id=1, center_x=64, bottom_y=20 + i * 15)] for i in range(5)]
 
-    monkeypatch.setattr(st, "file_uploader", lambda label, *_a, **_kw: None if "JSON" in label else video_upload)
+    monkeypatch.setattr(st, "file_uploader", lambda *_a, **_kw: video_upload)
     monkeypatch.setattr("src.ui.video_analysis.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
     monkeypatch.setattr("src.ui.video_analysis.streamlit_image_coordinates", None)
     monkeypatch.setattr("src.ui.video_analysis.ensure_browser_playable", lambda path: Path(path))
 
     at = AppTest.from_file(APP_PATH, default_timeout=20).run()
     at.radio(key="line_orientation").set_value("Ngang").run()
+
+    # Add a zone in session_state since UI starts empty without reading configs/zones*.json
+    at.text_area(key="zone_fallback_coords").set_value("0.0, 0.0\n1.0, 1.0").run()
+    at.button(key="apply_manual_coords").click().run()
+    at.text_input(key="roi_draft_name").set_value("Cổng").run()
+    at.number_input(key="roi_draft_capacity").set_value(5).run()
+    at.button(key="add_or_save_zone").click().run()
+
     at.checkbox(key="video_enable_zones").check().run()
     at.button(key="run_video_monitoring").click().run()
 
@@ -196,7 +215,7 @@ def test_ui_single_pass_monitoring_kpi_ground_truth_and_transcode_fallback(
     assert at.metric[2].value == "1"  # Ròng
     assert any("Không chuyển mã H.264" in w.value for w in at.warning)
     assert any(btn.label == "Tải video gốc" for btn in at.get("download_button"))
-    assert len(at.get("download_button")) == 4  # JSON export + video gốc + _zones.csv + _alerts.csv
+    assert len(at.get("download_button")) == 3  # video gốc + _zones.csv + _alerts.csv
     assert at.session_state["run_reports"][0]["module"] == "Video Monitoring"
 
     # Ground truth IN/OUT syncs to Video Monitoring report and renders on Báo cáo page
