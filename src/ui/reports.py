@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import math
 
 import pandas as pd
 import streamlit as st
@@ -47,29 +46,6 @@ def page_evaluation_reports() -> None:
             ]
         )
         st.dataframe(line_table.round(2), hide_index=True, width="stretch")
-
-    comparisons = [
-        report["metrics"]
-        for report in reports
-        if report["module"] in {"Model Comparison", "Image / YOLO"} and "ground_truth" in report["metrics"]
-    ]
-    if comparisons:
-        st.subheader("Đối chiếu số liệu ảnh có ground truth")
-        rows = []
-        for model, error_key in (("YOLO", "yolo_signed_error"), ("CSRNet", "csrnet_signed_error")):
-            errors = [float(item[error_key]) for item in comparisons if error_key in item]
-            if not errors:
-                continue
-            rows.append(
-                {
-                    "Mô hình": model,
-                    "Số ảnh": len(errors),
-                    "MAE": sum(abs(error) for error in errors) / len(errors),
-                    "RMSE": math.sqrt(sum(error * error for error in errors) / len(errors)),
-                }
-            )
-        if rows:
-            st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, width="stretch")
 
     selected_index = st.selectbox(
         "Chi tiết lượt chạy",

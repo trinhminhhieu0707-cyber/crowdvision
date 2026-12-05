@@ -17,7 +17,7 @@ except ModuleNotFoundError:
     streamlit_image_coordinates = None
 
 from src.counting import load_zones
-from src.ui.paths import OUTPUTS, ROOT, ZONE_CONFIG  # noqa: F401
+from src.ui.paths import ROOT
 
 LOG = logging.getLogger("crowdvision.app")
 
