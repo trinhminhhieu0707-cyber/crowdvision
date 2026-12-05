@@ -3,7 +3,7 @@
 - **ID:** ENH-002
 - **Phân loại:** Enhancement / Usability (không phải lỗi code)
 - **Mức độ (Severity):** Low
-- **Trạng thái:** **Mitigated** (`7d3a0e0`) — *đã đưa tham số vào expander "Nâng cao", thêm help text tiếng Việt và giới hạn IoU tối đa `0.70`; phần hiệu chuẩn mặc định trên nhiều ảnh và xác định lại tổ hợp 74 ô vẫn mở.*
+- **Trạng thái:** **Mitigated** (`7d3a0e0`) — *đã đưa tham số vào expander "Nâng cao", thêm help text tiếng Việt và giới hạn IoU tối đa `0.70`; phần hiệu chuẩn mặc định trên nhiều ảnh vẫn mở.*
 - **Môi trường thử nghiệm:** Trang Image Analysis (YOLO11s, CPU), ảnh `CrossWalk_(5465840138).jpg`, số người đếm bằng mắt: **24**
 
 ---
@@ -33,7 +33,7 @@
 | `0.9` | 23 |
 
 ### 3. Tổ hợp tạo ra 74 ô
-- **Cặp tham số `(Confidence, IoU)` tạo ra `74` ô:** *chưa xác định chính xác, cần chạy lại để ghi nhận*.
+- **Cặp tham số `(Confidence, IoU)` tạo ra `74` ô:** `Confidence = 0.05`, `IoU = 0.9`.
 
 ---
 
