@@ -19,7 +19,7 @@ Lệnh đã chạy:
 - **XFail:** **0**
 - **Fail:** **0**
 - **Deselected / Skip:** **1** (`test_evaluate_real_models_on_shanghaitech_subset_slow`)
-- **Thời gian chạy:** `53.68s`
+- **Thời gian chạy:** `42.03s`
 
 ---
 
@@ -48,12 +48,12 @@ src\ui\__init__.py                     0      0   100%
 src\ui\common.py                      91      6    93%   16-17, 45, 52-53, 70
 src\ui\paths.py                        4      0   100%
 src\ui\reports.py                     44      9    80%   57-72
-src\ui\video_analysis.py             287     52    82%   54, 126-129, 134-173, 203, 205-208, 223-227, 232-233, 251, 307, 447-448, 532-533, 540
+src\ui\video_analysis.py             279     50    82%   128, 166-169, 173, 206, 208-211, 230-234, 238-239, 256-293, 416-417, 501-502, 509
 src\ui\zone_helpers.py                77      0   100%
 src\video_io.py                       43      3    93%   39, 42, 59
 src\video_transcode.py                21      0   100%
 ----------------------------------------------------------------
-TOTAL                               1423     79    94%
+TOTAL                               1415     77    95%
 ```
 
 | Nhóm module | Trước (`BUG-006` + `ENH-002`) | Sau (`feature/ui-redesign`) |
@@ -61,8 +61,8 @@ TOTAL                               1423     79    94%
 | `src/pipeline/` | **100%** *(84 stmts, 0 missed)* | **100%** *(84 stmts, 0 missed)* |
 | `src/video_transcode.py` | **100%** *(21 stmts, 0 missed)* | **100%** *(21 stmts, 0 missed)* |
 | `src/ui/zone_helpers.py` | — | **100%** *(77 stmts, 0 missed)* |
-| `src/ui/` | **88%** *(440 stmts, 54 missed)* | **87%** *(503 stmts, 67 missed)* |
-| **Tổng toàn `src/`** | **95%** *(1,360 stmts, 66 missed)* | **94%** *(1,423 stmts, 79 missed)* |
+| `src/ui/` | **88%** *(440 stmts, 54 missed)* | **87%** *(495 stmts, 65 missed)* |
+| **Tổng toàn `src/`** | **95%** *(1,360 stmts, 66 missed)* | **95%** *(1,415 stmts, 77 missed)* |
 
 ---
 
