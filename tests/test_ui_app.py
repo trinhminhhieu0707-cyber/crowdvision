@@ -257,6 +257,30 @@ def test_ui_video_monitoring_requires_at_least_one_option(
     assert any("Hãy bật ít nhất Đếm vượt vạch hoặc Giám sát vùng ROI" in w.value for w in at.warning)
 
 
+@pytest.mark.integration
+def test_ui_video_monitoring_transcode_fallback_keeps_download(
+    short_video: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_tracker_factory: Callable[..., object],
+    tracked_person_factory: Callable[..., TrackedPerson],
+) -> None:
+    video_upload = _FakeUpload("clip.mp4", short_video.read_bytes())
+    frames = [[tracked_person_factory(track_id=1, center_x=64, bottom_y=20 + i * 15)] for i in range(5)]
+
+    monkeypatch.setattr(st, "file_uploader", lambda *_a, **_kw: video_upload)
+    monkeypatch.setattr("src.ui.video_analysis.PersonTracker", lambda *_a, **_kw: fake_tracker_factory(frames))
+    monkeypatch.setattr("src.ui.video_analysis.streamlit_image_coordinates", None)
+    monkeypatch.setattr("src.ui.video_analysis.ensure_browser_playable", lambda path: Path(path))
+
+    at = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    at.sidebar.selectbox(key="navigation_page").set_value("Giám sát video").run()
+    at.button(key="run_video_monitoring").click().run()
+
+    assert not at.exception
+    assert any("Không chuyển mã H.264" in w.value for w in at.warning)
+    assert any(btn.label == "Tải video gốc" for btn in at.get("download_button"))
+
+
 def test_ui_common_helpers_and_error_handling(short_video: Path, tmp_path: Path) -> None:
     decoded = ui_common.decode_image(_FakeUpload("ok.png", _png_bytes(32, 48)))
     assert decoded.shape == (32, 48, 3)
