@@ -19,7 +19,7 @@ Video Frame ──▶ YOLO11s + ByteTrack (1x/frame) ──▶ LineCounter (IN /
 
 | Giám sát (Stepper ①–④) | Kết quả giám sát | Báo cáo phiên |
 |---|---|---|
-| ![Giám sát](docs/media/screenshot-dashboard.png) | ![Kết quả](docs/media/screenshot-yolo-detection.png) | ![Báo cáo](docs/media/screenshot-evaluation-reports.png) |
+| ![Giám sát](docs/media/screenshot-monitor-setup.png) | ![Kết quả](docs/media/screenshot-monitor-result.png) | ![Báo cáo](docs/media/screenshot-reports.png) |
 
 </details>
 

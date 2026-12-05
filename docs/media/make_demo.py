@@ -204,9 +204,9 @@ def main() -> None:
             _build_gif(captured_frames, demo_gif)
 
             # Save 3 static screenshots matching README.md.
-            (MEDIA_DIR / "screenshot-dashboard.png").write_bytes(dashboard_png.read_bytes())
-            (MEDIA_DIR / "screenshot-yolo-detection.png").write_bytes(yolo_png.read_bytes())
-            (MEDIA_DIR / "screenshot-evaluation-reports.png").write_bytes(reports_png.read_bytes())
+            (MEDIA_DIR / "screenshot-monitor-setup.png").write_bytes(dashboard_png.read_bytes())
+            (MEDIA_DIR / "screenshot-monitor-result.png").write_bytes(yolo_png.read_bytes())
+            (MEDIA_DIR / "screenshot-reports.png").write_bytes(reports_png.read_bytes())
 
             print(
                 f"Captured {len(captured_frames)} frames -> {demo_gif} ({demo_gif.stat().st_size} bytes)"
