@@ -818,6 +818,19 @@ TEST_CASES: list[TestCase] = [
         status="Pass",
         automated_test="tests/test_bug_repros.py::test_bug_004_csrnet_counter_clamps_negative_density_count",
     ),
+    TestCase(
+        id="TC-BG-04",
+        module="BugRegression",
+        description="BUG-006: ensure_browser_playable chuyển MP4 mp4v sang H.264 (yuv420p, faststart), fallback an toàn khi ffmpeg lỗi và UI luôn giữ nút tải file gốc",
+        technique="Error Guessing",
+        precondition="imageio-ffmpeg đã cài đặt; clip MP4 mp4v ngắn",
+        steps="1. Gọi ensure_browser_playable(clip.mp4) và kiểm tra codec h264 + số khung/kích thước; 2. Monkeypatch ffmpeg lỗi/thiếu -> trả về đường dẫn gốc; 3. AppTest kiểm tra fallback vẫn có cảnh báo và nút Tải video gốc",
+        test_data="short_video (5 frames, 128x96, mp4v) + monkeypatch ffmpeg failure",
+        expected="File chuyển mã dùng codec h264/yuv420p giữ nguyên 5 frame; khi lỗi không crash và vẫn tải được file gốc",
+        actual="Pass sau bản sửa commit c573244",
+        status="Pass",
+        automated_test="tests/test_video_transcode.py::test_ensure_browser_playable_converts_mp4v_to_h264; test_ensure_browser_playable_falls_back_when_ffmpeg_missing_or_fails; tests/test_ui_app.py::test_ui_video_monitoring_transcode_fallback_keeps_download",
+    ),
 
     # --- Single-Pass Pipeline (src/pipeline/monitor.py) ---
     TestCase(

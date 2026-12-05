@@ -2,7 +2,7 @@
 
 - **Ngày thực thi:** 2026-12-04
 - **Môi trường:** Windows 10/11 (`Windows-10-10.0.19045-SP0`, `Intel64 Family 6 Model 165 Stepping 2, GenuineIntel`), Python 3.12.9 (`.venv`), `pytest 8.4.2`, `pytest-cov 6.3.0`, `hypothesis 6.170.27`, `streamlit` (`AppTest`)
-- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **20** tệp test (`tests/test_*.py`, bao gồm **4** test pipeline một lượt trong `tests/test_single_pass_monitor.py` và **9** test giao diện trong `tests/test_ui_app.py` với model fake/stub); toàn bộ test lõi CSRNet được giữ nguyên; test `@pytest.mark.slow` mặc định deselected do không có tập ShanghaiTech cục bộ.
+- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **21** tệp test (`tests/test_*.py`, bao gồm **4** test pipeline một lượt trong `tests/test_single_pass_monitor.py`, **2** test chuyển mã H.264 trong `tests/test_video_transcode.py` và **10** test giao diện trong `tests/test_ui_app.py` với model fake/stub); toàn bộ test lõi CSRNet được giữ nguyên; test `@pytest.mark.slow` mặc định deselected do không có tập ShanghaiTech cục bộ.
 
 ---
 
@@ -14,12 +14,12 @@ Lệnh đã chạy:
 .\.venv\Scripts\python.exe -m pytest -m "not slow" --cov=src --cov-report=term-missing
 ```
 
-- **Tổng số test thu thập được:** 141 (`1` deselected do `-m "not slow"`, `140` selected)
-- **Pass:** **140**
+- **Tổng số test thu thập được:** 144 (`1` deselected do `-m "not slow"`, `143` selected)
+- **Pass:** **143**
 - **XFail:** **0**
 - **Fail:** **0**
 - **Deselected / Skip:** **1** (`test_evaluate_real_models_on_shanghaitech_subset_slow`)
-- **Thời gian chạy:** `63.73s`
+- **Thời gian chạy:** `48.10s`
 
 ---
 
@@ -50,17 +50,19 @@ src\ui\dashboard.py                   25      0   100%
 src\ui\image_analysis.py              47      0   100%
 src\ui\paths.py                        4      0   100%
 src\ui\reports.py                     44      0   100%
-src\ui\video_analysis.py             216     50    77%   62-65, 69-83, 89-90, 92-93, 95-111, 115-118, 120-126, 174-176, 305-306, 378-379, 386
+src\ui\video_analysis.py             225     49    78%   63-66, 70-84, 90-91, 93-94, 96-112, 116-119, 121-127, 175-177, 313-314, 388-389
 src\video_io.py                       43      3    93%   39, 42, 59
+src\video_transcode.py                21      0   100%
 ----------------------------------------------------------------
-TOTAL                               1330     67    95%
+TOTAL                               1360     66    95%
 ```
 
-| Nhóm module | Trước (`feature/ui-consolidation`) | Sau (`feature/single-pass-pipeline`) |
+| Nhóm module | Trước (`feature/ui-consolidation`) | Sau (`feature/single-pass-pipeline` + `BUG-006`) |
 |---|---|---|
 | `src/pipeline/` | — | **100%** *(84 stmts, 0 missed)* |
-| `src/ui/` | **89%** *(593 stmts, 67 missed)* | **87%** *(431 stmts, 55 missed)* |
-| **Tổng toàn `src/`** | **94%** *(1,398 stmts, 78 missed)* | **95%** *(1,330 stmts, 67 missed)* |
+| `src/video_transcode.py` | — | **100%** *(21 stmts, 0 missed)* |
+| `src/ui/` | **89%** *(593 stmts, 67 missed)* | **88%** *(440 stmts, 54 missed)* |
+| **Tổng toàn `src/`** | **94%** *(1,398 stmts, 78 missed)* | **95%** *(1,360 stmts, 66 missed)* |
 
 ---
 
@@ -86,6 +88,7 @@ TOTAL                               1330     67    95%
 | [BUG-003](./bug-reports/BUG-003-line-counter-vertical-docs-mismatch.md) | Documentation Bug | Docstring `LineCounter.update()` và `--help` của `count_line_crossing.py` mô tả cả `line_x`. | Low | **Fixed (`07406d2`)** |
 | [BUG-004](./bug-reports/BUG-004-csrnet-unclamped-negative-count.md) | Functional Bug | `CSRNetCounter.predict_rgb()` kẹp tổng mật độ `>= 0.0` thống nhất với `analysis.py` và `video.py`. | Low | **Fixed (`b8f7509`)** |
 | [BUG-005](./bug-reports/BUG-005-low-contrast-dark-mode.md) | UI / Accessibility Bug | Bổ sung `.streamlit/config.toml` và nền phẳng tối cho chế độ tối Streamlit. | Medium | **Fixed (`e30ba29`)** |
+| [BUG-006](./bug-reports/BUG-006-video-not-playable-in-browser.md) | Browser Compatibility Bug | Chuyển mã video UI sang H.264 (`yuv420p + faststart`) bằng `imageio-ffmpeg` và giữ nút tải file gốc. | High | **Fixed (`c573244`)** |
 | [LIM-001](./bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) | Known Model Limitation | YOLO11s (tiled 320px) đếm thiếu nặng trên ShanghaiTech Part A test: MAE `408.49`, bias `-408.49`; giao diện ứng dụng không hỗ trợ đám đông dày. | Medium | Open (Documented / Scope Boundary) |
 | [LIM-002](./bug-reports/LIM-002-fixed-line-moving-camera.md) | Design / Scope Limitation | Vạch đếm cố định theo tọa độ pixel (`line_x`/`line_y`) sai ý nghĩa khi camera di chuyển hoặc video cắt cảnh. | High | Open (Accepted Design Limitation) |
 | [ENH-001](./bug-reports/ENH-001-ui-zone-thresholds.md) | Enhancement | Giao diện Zone Monitoring chưa cho tùy chỉnh `alert_min_seconds` / `alert_clear_seconds` như CLI (đã hỗ trợ `near_full_ratio` trên UI). | Low (Priority) | Open (Backlog) |
