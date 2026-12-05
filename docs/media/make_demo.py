@@ -15,8 +15,7 @@ from playwright.sync_api import Page, sync_playwright
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MEDIA_DIR = PROJECT_ROOT / "docs" / "media"
-INPUT_IMAGE = PROJECT_ROOT / "datasets" / "images" / "crowd.jpg"
-CSRNET_CHECKPOINT = PROJECT_ROOT / "models" / "csrnet" / "PartAmodel_best.pth.tar"
+INPUT_VIDEO = PROJECT_ROOT / "datasets" / "videos" / "people.mp4"
 
 VIEWPORT = {"width": 1280, "height": 720}
 GIF_WIDTH = 900
@@ -65,10 +64,7 @@ def _assert_no_errors(page: Page, context_label: str) -> None:
 
 def _select_sidebar_page(page: Page, page_name: str) -> None:
     sidebar = page.locator('[data-testid="stSidebar"]')
-    sidebar.get_by_role("combobox").first.click()
-    option = page.get_by_role("option", name=page_name, exact=True).first
-    option.wait_for(state="visible", timeout=10000)
-    option.click()
+    sidebar.locator("label").filter(has_text=page_name).first.click()
     _wait_for_streamlit_idle(page)
 
 
@@ -107,9 +103,9 @@ def _build_gif(frame_paths: list[Path], output_gif: Path) -> None:
 
 
 def main() -> None:
-    if not INPUT_IMAGE.is_file():
+    if not INPUT_VIDEO.is_file():
         raise FileNotFoundError(
-            f"Missing input image: {INPUT_IMAGE}. Place crowd.jpg at datasets/images/crowd.jpg before running."
+            f"Missing input video: {INPUT_VIDEO}. Place a sample clip at datasets/videos/people.mp4 before running."
         )
 
     port = _free_port()
@@ -150,53 +146,57 @@ def main() -> None:
                 context = browser.new_context(viewport=VIEWPORT, device_scale_factor=1)
                 page = context.new_page()
 
-                # 1. Dashboard
+                # 1. Giám sát (Stepper ban đầu)
                 page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                page.locator('[data-testid="stMetric"]').first.wait_for(state="visible", timeout=25000)
+                page.locator('h1:has-text("Giám sát lưu lượng và sức chứa")').wait_for(state="visible", timeout=25000)
                 _wait_for_streamlit_idle(page)
-                _assert_no_errors(page, "Dashboard")
+                _assert_no_errors(page, "Giám sát (Empty)")
                 _scroll_main_to_top(page)
-                dashboard_png = temp_dir / "01_dashboard.png"
+                dashboard_png = temp_dir / "01_monitor_stepper.png"
                 page.screenshot(path=str(dashboard_png))
                 captured_frames.append(dashboard_png)
 
-                # 2. Phân tích ảnh (YOLO11s)
-                _select_sidebar_page(page, "Phân tích ảnh")
-                page.locator('h1:has-text("Phân tích ảnh")').wait_for(state="visible", timeout=15000)
-                page.locator('[data-testid="stFileUploader"] input[type="file"]').set_input_files(str(INPUT_IMAGE))
-                analyze_btn = page.locator("button").filter(has_text="Phân tích ảnh").first
-                analyze_btn.wait_for(state="visible", timeout=20000)
-                analyze_btn.click()
-
-                metric_locator = page.locator('[data-testid="stMetric"]').filter(has_text="Số người dự đoán").first
-                metric_locator.wait_for(state="visible", timeout=120000)
-                page.locator('[data-testid="stImage"]').nth(1).wait_for(state="visible", timeout=30000)
-                _wait_for_streamlit_idle(page, timeout_ms=120000)
-                _assert_no_errors(page, "Phân tích ảnh")
-                metric_locator.evaluate("el => el.scrollIntoView({block: 'start'})")
+                # 2. Bước ① & ②: Tải video, bật vùng, đặt 2 giây đầu
+                page.locator('[data-testid="stFileUploader"] input[type="file"]').first.set_input_files(str(INPUT_VIDEO))
+                page.locator('h3:has-text("② Khu vực")').first.wait_for(state="visible", timeout=20000)
+                _wait_for_streamlit_idle(page)
+                end_input = page.locator('input[aria-label*="Kết thúc ở"]').first
+                end_input.fill("2.0")
+                end_input.press("Enter")
+                _wait_for_streamlit_idle(page)
+                zone_checkbox = page.locator("label").filter(has_text="Bật giám sát vùng").first
+                zone_checkbox.click()
+                _wait_for_streamlit_idle(page)
+                page.locator('h3:has-text("② Khu vực")').first.evaluate("el => el.scrollIntoView({block: 'start'})")
                 page.wait_for_timeout(400)
-                yolo_png = temp_dir / "02_image_analysis.png"
+                area_png = temp_dir / "02_monitor_area.png"
+                page.screenshot(path=str(area_png))
+                captured_frames.append(area_png)
+
+                # 3. Bước ③ & ④: Chạy giám sát và chụp kết quả KPI + Video H.264
+                run_btn = page.locator("button").filter(has_text="Chạy giám sát").first
+                run_btn.scroll_into_view_if_needed()
+                run_btn.click()
+
+                kpi_metric = page.locator('[data-testid="stMetric"]').filter(has_text="VÀO").first
+                kpi_metric.wait_for(state="visible", timeout=120000)
+                page.locator('[data-testid="stVideo"]').first.wait_for(state="visible", timeout=30000)
+                _wait_for_streamlit_idle(page, timeout_ms=120000)
+                _assert_no_errors(page, "Giám sát (Kết quả)")
+                page.locator('h3:has-text("④ Kết quả")').first.evaluate("el => el.scrollIntoView({block: 'start'})")
+                page.wait_for_timeout(500)
+                yolo_png = temp_dir / "03_monitor_result.png"
                 page.screenshot(path=str(yolo_png))
                 captured_frames.append(yolo_png)
 
-                # 3. Giám sát video
-                _select_sidebar_page(page, "Giám sát video")
-                page.locator('h1:has-text("Giám sát video")').wait_for(state="visible", timeout=15000)
-                _wait_for_streamlit_idle(page)
-                _assert_no_errors(page, "Giám sát video")
-                _scroll_main_to_top(page)
-                video_png = temp_dir / "03_video_monitoring.png"
-                page.screenshot(path=str(video_png))
-                captured_frames.append(video_png)
-
-                # 4. Báo cáo & đánh giá
-                _select_sidebar_page(page, "Báo cáo & đánh giá")
-                page.locator('h1:has-text("Báo cáo phiên phân tích")').wait_for(state="visible", timeout=15000)
+                # 4. Báo cáo
+                _select_sidebar_page(page, "Báo cáo")
+                page.locator('h1:has-text("Báo cáo phiên giám sát")').wait_for(state="visible", timeout=15000)
                 page.locator('[data-testid="stDataFrame"]').first.wait_for(state="visible", timeout=15000)
                 _wait_for_streamlit_idle(page)
-                _assert_no_errors(page, "Báo cáo & đánh giá")
+                _assert_no_errors(page, "Báo cáo")
                 _scroll_main_to_top(page)
-                reports_png = temp_dir / "04_evaluation_reports.png"
+                reports_png = temp_dir / "04_reports.png"
                 page.screenshot(path=str(reports_png))
                 captured_frames.append(reports_png)
 
