@@ -140,6 +140,28 @@ st.markdown(
         font-size: 0.85rem;
         margin-top: 2px;
       }
+      /* Sticky right preview column in Step 2; stack preview on top on narrow screens */
+      [data-testid="stHorizontalBlock"]:has(.cv-sticky-preview-anchor) {
+        align-items: flex-start;
+      }
+      [data-testid="stHorizontalBlock"]:has(.cv-sticky-preview-anchor) > [data-testid="stColumn"]:nth-child(2) {
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+      }
+      [data-testid="stHorizontalBlock"]:has(.cv-sticky-preview-anchor) > [data-testid="stColumn"]:nth-child(2) img,
+      [data-testid="stHorizontalBlock"]:has(.cv-sticky-preview-anchor) > [data-testid="stColumn"]:nth-child(2) iframe {
+        max-height: 75vh;
+        object-fit: contain;
+      }
+      @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"]:has(.cv-sticky-preview-anchor) {
+          flex-direction: column-reverse;
+        }
+        [data-testid="stHorizontalBlock"]:has(.cv-sticky-preview-anchor) > [data-testid="stColumn"]:nth-child(2) {
+          position: static;
+        }
+      }
     </style>
     """,
     unsafe_allow_html=True,
