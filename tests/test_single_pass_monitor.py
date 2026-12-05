@@ -241,3 +241,4 @@ def test_boundary_validation_and_progress_callback_cancellation(
 
     with pytest.raises(_Cancelled, match="cancelled by user"):
         process_monitoring_video(tracker, short_video, tmp_path / "cancel.mp4", line_y=48, progress_callback=_cancel_at_two)
+

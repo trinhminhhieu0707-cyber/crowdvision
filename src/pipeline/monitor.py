@@ -166,3 +166,4 @@ def process_monitoring_video(
         zone_alerts_path=zone_alerts_path,
         final_occupancy=final_occupancy,
     )
+
