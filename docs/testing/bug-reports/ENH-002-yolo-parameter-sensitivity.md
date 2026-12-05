@@ -53,5 +53,6 @@
 5. Hiệu chuẩn giá trị mặc định trên nhiều ảnh trước khi đổi mặc định hiện tại.
 
 ## Bằng chứng
-- [docs/testing/bug-reports/evidence/enh-002-conf-0.9.png](./evidence/enh-002-conf-0.9.png) *(ảnh sẽ được bổ sung)*
-- [docs/testing/bug-reports/evidence/enh-002-iou-0.9.png](./evidence/enh-002-iou-0.9.png) *(ảnh sẽ được bổ sung)*
+- [docs/testing/bug-reports/evidence/enh-002-conf-0.9.png](./evidence/enh-002-conf-0.9.png)
+- [docs/testing/bug-reports/evidence/enh-002-iou-0.9.png](./evidence/enh-002-iou-0.9.png)
+

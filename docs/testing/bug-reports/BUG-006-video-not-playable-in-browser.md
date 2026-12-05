@@ -20,10 +20,11 @@
 - `src/video_io.py` (`open_writer`) ghi MP4 bằng FourCC `mp4v`. Để giữ nguyên hành vi CLI/core không đổi, cần bước chuyển mã riêng ở tầng hiển thị UI.
 
 ## Bằng chứng
-- Ảnh chụp trước khi sửa: [docs/testing/bug-reports/evidence/bug-006-before.png](./evidence/bug-006-before.png) *(ảnh sẽ được bổ sung)*.
+- Ảnh chụp trước khi sửa: [docs/testing/bug-reports/evidence/bug-006-before.png](./evidence/bug-006-before.png).
 
 ## Giải pháp đã áp dụng (`c573244`)
 - Thêm `imageio-ffmpeg>=0.5,<1` vào `requirements.txt`.
 - Tạo [src/video_transcode.py](../../../src/video_transcode.py) với hàm `ensure_browser_playable(path)` chuyển mã sang H.264 (`libx264`, `-pix_fmt yuv420p`, `-movflags +faststart`) và fallback an toàn về đường dẫn gốc nếu thiếu `ffmpeg` hoặc chuyển mã lỗi.
 - Tích hợp vào [src/ui/video_analysis.py](../../../src/ui/video_analysis.py): hiển thị bản H.264 qua `st.video(...)`, hiển thị cảnh báo thân thiện nếu fallback, và luôn giữ nút tải file gốc (`Tải video gốc`).
 - Xác nhận bằng unit test & `AppTest` trong [tests/test_video_transcode.py](../../../tests/test_video_transcode.py) và [tests/test_ui_app.py](../../../tests/test_ui_app.py) (`6d84f8b`).
+
