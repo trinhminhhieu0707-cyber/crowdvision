@@ -3,7 +3,7 @@
 - **ID:** ENH-002
 - **Phân loại:** Enhancement / Usability (không phải lỗi code)
 - **Mức độ (Severity):** Low
-- **Trạng thái:** **Open** *(sẽ cập nhật khi thiết kế lại giao diện)*
+- **Trạng thái:** **Mitigated** (`7d3a0e0`) — *đã đưa tham số vào expander "Nâng cao", thêm help text tiếng Việt và giới hạn IoU tối đa `0.70`; phần hiệu chuẩn mặc định trên nhiều ảnh và xác định lại tổ hợp 74 ô vẫn mở.*
 - **Môi trường thử nghiệm:** Trang Image Analysis (YOLO11s, CPU), ảnh `CrossWalk_(5465840138).jpg`, số người đếm bằng mắt: **24**
 
 ---

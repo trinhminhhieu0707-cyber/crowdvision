@@ -2,7 +2,7 @@
 
 - **Ngày thực thi:** 2026-12-04
 - **Môi trường:** Windows 10/11 (`Windows-10-10.0.19045-SP0`, `Intel64 Family 6 Model 165 Stepping 2, GenuineIntel`), Python 3.12.9 (`.venv`), `pytest 8.4.2`, `pytest-cov 6.3.0`, `hypothesis 6.170.27`, `streamlit` (`AppTest`)
-- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **21** tệp test (`tests/test_*.py`, bao gồm **4** test pipeline một lượt trong `tests/test_single_pass_monitor.py`, **2** test chuyển mã H.264 trong `tests/test_video_transcode.py` và **10** test giao diện trong `tests/test_ui_app.py` với model fake/stub); toàn bộ test lõi CSRNet được giữ nguyên; test `@pytest.mark.slow` mặc định deselected do không có tập ShanghaiTech cục bộ.
+- **Phạm vi chạy thật:** Toàn bộ bộ test non-slow (`-m "not slow"`) trên **22** tệp test (`tests/test_*.py`, bao gồm **4** test pipeline một lượt trong `tests/test_single_pass_monitor.py`, **2** test chuyển mã H.264 trong `tests/test_video_transcode.py`, **4** unit test hàm thuần vùng trong `tests/test_ui_zone_helpers.py`, và **6** test giao diện trong `tests/test_ui_app.py` với model fake/stub); toàn bộ test lõi CSRNet được giữ nguyên; test `@pytest.mark.slow` mặc định deselected do không có tập ShanghaiTech cục bộ.
 
 ---
 
@@ -19,7 +19,7 @@ Lệnh đã chạy:
 - **XFail:** **0**
 - **Fail:** **0**
 - **Deselected / Skip:** **1** (`test_evaluate_real_models_on_shanghaitech_subset_slow`)
-- **Thời gian chạy:** `48.10s`
+- **Thời gian chạy:** `53.68s`
 
 ---
 
@@ -45,24 +45,24 @@ src\pipeline\monitor.py               82      0   100%
 src\tracking\__init__.py               2      0   100%
 src\tracking\tracker.py              101      0   100%
 src\ui\__init__.py                     0      0   100%
-src\ui\common.py                      95      5    95%   16-17, 27, 31, 58
-src\ui\dashboard.py                   25      0   100%
-src\ui\image_analysis.py              47      0   100%
+src\ui\common.py                      91      6    93%   16-17, 45, 52-53, 70
 src\ui\paths.py                        4      0   100%
-src\ui\reports.py                     44      0   100%
-src\ui\video_analysis.py             225     49    78%   63-66, 70-84, 90-91, 93-94, 96-112, 116-119, 121-127, 175-177, 313-314, 388-389
+src\ui\reports.py                     44      9    80%   57-72
+src\ui\video_analysis.py             287     52    82%   54, 126-129, 134-173, 203, 205-208, 223-227, 232-233, 251, 307, 447-448, 532-533, 540
+src\ui\zone_helpers.py                77      0   100%
 src\video_io.py                       43      3    93%   39, 42, 59
 src\video_transcode.py                21      0   100%
 ----------------------------------------------------------------
-TOTAL                               1360     66    95%
+TOTAL                               1423     79    94%
 ```
 
-| Nhóm module | Trước (`feature/ui-consolidation`) | Sau (`feature/single-pass-pipeline` + `BUG-006`) |
+| Nhóm module | Trước (`BUG-006` + `ENH-002`) | Sau (`feature/ui-redesign`) |
 |---|---|---|
-| `src/pipeline/` | — | **100%** *(84 stmts, 0 missed)* |
-| `src/video_transcode.py` | — | **100%** *(21 stmts, 0 missed)* |
-| `src/ui/` | **89%** *(593 stmts, 67 missed)* | **88%** *(440 stmts, 54 missed)* |
-| **Tổng toàn `src/`** | **94%** *(1,398 stmts, 78 missed)* | **95%** *(1,360 stmts, 66 missed)* |
+| `src/pipeline/` | **100%** *(84 stmts, 0 missed)* | **100%** *(84 stmts, 0 missed)* |
+| `src/video_transcode.py` | **100%** *(21 stmts, 0 missed)* | **100%** *(21 stmts, 0 missed)* |
+| `src/ui/zone_helpers.py` | — | **100%** *(77 stmts, 0 missed)* |
+| `src/ui/` | **88%** *(440 stmts, 54 missed)* | **87%** *(503 stmts, 67 missed)* |
+| **Tổng toàn `src/`** | **95%** *(1,360 stmts, 66 missed)* | **94%** *(1,423 stmts, 79 missed)* |
 
 ---
 
@@ -92,7 +92,9 @@ TOTAL                               1360     66    95%
 | [LIM-001](./bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) | Known Model Limitation | YOLO11s (tiled 320px) đếm thiếu nặng trên ShanghaiTech Part A test: MAE `408.49`, bias `-408.49`; giao diện ứng dụng không hỗ trợ đám đông dày. | Medium | Open (Documented / Scope Boundary) |
 | [LIM-002](./bug-reports/LIM-002-fixed-line-moving-camera.md) | Design / Scope Limitation | Vạch đếm cố định theo tọa độ pixel (`line_x`/`line_y`) sai ý nghĩa khi camera di chuyển hoặc video cắt cảnh. | High | Open (Accepted Design Limitation) |
 | [ENH-001](./bug-reports/ENH-001-ui-zone-thresholds.md) | Enhancement | Giao diện Zone Monitoring chưa cho tùy chỉnh `alert_min_seconds` / `alert_clear_seconds` như CLI (đã hỗ trợ `near_full_ratio` trên UI). | Low (Priority) | Open (Backlog) |
-| [ENH-003](./bug-reports/ENH-003-single-pass-pipeline.md) | Enhancement | Đã triển khai pipeline một lượt `process_monitoring_video` và tích hợp vào trang `Giám sát video`. | Medium (Priority) | **Mitigated / Done (`e1be39e`, `ed92c12`, `0fb910f`)** |
+| [ENH-002](./bug-reports/ENH-002-yolo-parameter-sensitivity.md) | Enhancement / Usability | Đưa tham số vào `Nâng cao`, thêm help text tiếng Việt, giới hạn IoU `<= 0.70`; còn mở phần hiệu chuẩn trên nhiều ảnh & tổ hợp 74 ô. | Low | **Mitigated (`7d3a0e0`)** |
+| [ENH-003](./bug-reports/ENH-003-single-pass-pipeline.md) | Enhancement | Đã triển khai pipeline một lượt `process_monitoring_video` và tích hợp vào trang `Giám sát`. | Medium (Priority) | **Mitigated / Done (`e1be39e`, `ed92c12`, `0fb910f`)** |
+| [ENH-005](./bug-reports/ENH-005-ui-redesign-rect-zones.md) | Enhancement / UX Redesign | Rút gọn giao diện còn 2 mục (`Giám sát`, `Báo cáo`), stepper 4 bước và vẽ vùng hình chữ nhật 2 lần bấm. | Medium (Priority) | **Done (`fd6e87a`, `7d3a0e0`, `7192ea7`)** |
 
 ---
 

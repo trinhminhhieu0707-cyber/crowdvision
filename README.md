@@ -15,11 +15,11 @@ Video Frame ──▶ YOLO11s + ByteTrack (1x/frame) ──▶ LineCounter (IN /
 > ![CrowdVision UI Demo](docs/media/demo.gif)
 
 <details>
-<summary>Static UI screenshots (Dashboard, Phân tích ảnh YOLO11s, Báo cáo & đánh giá)</summary>
+<summary>Static UI screenshots (Giám sát — Stepper 4 bước, Kết quả H.264 + KPI, Báo cáo)</summary>
 
-| Dashboard | Phân tích ảnh (YOLO11s) | Báo cáo & đánh giá |
+| Giám sát (Stepper ①–④) | Kết quả giám sát | Báo cáo phiên |
 |---|---|---|
-| ![Dashboard](docs/media/screenshot-dashboard.png) | ![Phân tích ảnh](docs/media/screenshot-yolo-detection.png) | ![Báo cáo & đánh giá](docs/media/screenshot-evaluation-reports.png) |
+| ![Giám sát](docs/media/screenshot-dashboard.png) | ![Kết quả](docs/media/screenshot-yolo-detection.png) | ![Báo cáo](docs/media/screenshot-evaluation-reports.png) |
 
 </details>
 
@@ -66,9 +66,9 @@ python -m pytest -m "not slow" -q
 python -m pytest -m "not slow" --cov=src --cov-report=term-missing
 ```
 
-- **Test structure (`tests/` — 20 test files):** unit & differential tests for the single-pass monitoring pipeline (`src/pipeline/`), detection/tiling, tracking, line crossing, zone monitoring, CSRNet/density analysis (research module), shared `video_io`, CLI integration (`@pytest.mark.integration`), Hypothesis property-based invariants, evaluation metric verification & report integrity guards, bug regression tests, and headless Streamlit UI tests (`streamlit.testing.v1.AppTest`).
-- **Verified local run (`-m "not slow"`):** **140 passed** (1 deselected `@pytest.mark.slow`, which requires the local ShanghaiTech dataset).
-- **Code coverage (`src/`):** **95%** overall (1,330 statements, 67 missed) using fake/stub models and synthetic OpenCV inputs; `src/pipeline/` reaches **100%**, core non-UI modules reach **93%–100%**, and `src/ui/` reaches **87%**.
+- **Test structure (`tests/` — 22 test files):** unit & differential tests for the single-pass monitoring pipeline (`src/pipeline/`), pure UI zone geometry helpers (`src/ui/zone_helpers.py`), H.264 browser transcoding (`src/video_transcode.py`), detection/tiling, tracking, line crossing, zone monitoring, CSRNet/density analysis (research module), shared `video_io`, CLI integration (`@pytest.mark.integration`), Hypothesis property-based invariants, evaluation metric verification & report integrity guards, bug regression tests, and headless Streamlit UI tests (`streamlit.testing.v1.AppTest`).
+- **Verified local run (`-m "not slow"`):** **143 passed** (1 deselected `@pytest.mark.slow`, which requires the local ShanghaiTech dataset).
+- **Code coverage (`src/`):** **94%** overall (1,423 statements, 79 missed) using fake/stub models and synthetic OpenCV inputs; `src/pipeline/`, `src/video_transcode.py`, and `src/ui/zone_helpers.py` reach **100%**, core non-UI modules reach **93%–100%**, and `src/ui/` reaches **87%**.
 - **QA Documentation:**
   - [Test Plan](docs/testing/test-plan.md)
   - [Test Cases (Markdown)](docs/testing/test-cases.md) · [Test Cases (Excel CSV, utf-8-sig)](docs/testing/test-cases.csv)
@@ -81,8 +81,10 @@ python -m pytest -m "not slow" --cov=src --cov-report=term-missing
 - **[LIM-001](docs/testing/bug-reports/LIM-001-yolo-dense-crowd-underestimation.md) (Model Limitation):** Pretrained COCO YOLO11s (even with 320×320 tiling) severely undercounts dense crowds (`MAE 408.49`, `bias -408.49` on ShanghaiTech Part A test). Use CSRNet for dense-crowd density estimation.
 - **[LIM-002](docs/testing/bug-reports/LIM-002-fixed-line-moving-camera.md) (Design Limitation):** `LineCounter` and `zone_monitor` anchor coordinates in image pixel space, assuming a stationary camera. Moving cameras or edited clips with scene cuts invalidate physical IN/OUT footfall counts (verified on `datasets/videos/linecrosser.mp4` in [phase7b_linecrosser_review.md](outputs/reports/phase7b_linecrosser_review.md)).
 - **[ENH-001](docs/testing/bug-reports/ENH-001-ui-zone-thresholds.md) (UI vs. CLI Parity):** The Streamlit ROI zone expander exposes `near_full_ratio`, whereas `scripts/monitor_zones.py` also exposes CLI flags for `alert_min_seconds` and `alert_clear_seconds`.
+- **[ENH-002](docs/testing/bug-reports/ENH-002-yolo-parameter-sensitivity.md) (YOLO Parameter Usability — Mitigated):** Confidence (`0.35`), IoU (`0.45`, capped at `0.70`), Image size (`640`), and Device are grouped in the sidebar **Nâng cao** expander with Vietnamese help text.
 - **[ENH-003](docs/testing/bug-reports/ENH-003-single-pass-pipeline.md) (Single-Pass Video Pipeline — Mitigated/Done):** Implemented `src/pipeline/monitor.py` (`process_monitoring_video`) so YOLO + ByteTrack runs once per frame and feeds both `LineCounter` and `ZoneOccupancyTracker` simultaneously.
-- *Fixed defects tracked in QA history:* [BUG-002](docs/testing/bug-reports/BUG-002-zone-name-case-sensitivity.md), [BUG-003](docs/testing/bug-reports/BUG-003-line-counter-vertical-docs-mismatch.md), and [BUG-004](docs/testing/bug-reports/BUG-004-csrnet-unclamped-negative-count.md) have been resolved and covered by regression tests.
+- **[ENH-005](docs/testing/bug-reports/ENH-005-ui-redesign-rect-zones.md) (UI Redesign — Done):** Consolidated the Streamlit UI into 2 pages (**Giám sát**, **Báo cáo**) with a 4-step stepper and 2-click rectangle zone drawing.
+- *Fixed defects tracked in QA history:* [BUG-002](docs/testing/bug-reports/BUG-002-zone-name-case-sensitivity.md), [BUG-003](docs/testing/bug-reports/BUG-003-line-counter-vertical-docs-mismatch.md), [BUG-004](docs/testing/bug-reports/BUG-004-csrnet-unclamped-negative-count.md), [BUG-005](docs/testing/bug-reports/BUG-005-low-contrast-dark-mode.md), and [BUG-006](docs/testing/bug-reports/BUG-006-video-not-playable-in-browser.md) have been resolved and covered by regression tests.
 
 ## Phase 1: YOLO people detection
 
@@ -288,19 +290,18 @@ The default state thresholds are normal below 80% capacity, near-full from 80% t
 
 ## Phase 9: Streamlit application
 
-Install dependencies and start the local interface from the project root:
+Install dependencies and start the local interface from the project root using the `.venv` Python environment (so `streamlit-image-coordinates` and `imageio-ffmpeg` are available):
 
 ```powershell
-pip install -r requirements.txt
-streamlit run app.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The dashboard provides 3 quick-launch cards while the sidebar keeps a 4-section selector: **Dashboard**, **Phân tích ảnh**, **Giám sát video**, and **Báo cáo & đánh giá**. Uploads are processed in temporary folders and removed after each run; results can be downloaded from the page. Model objects are cached between interactions. Choose CPU by default, or GPU 0 when PyTorch detects CUDA.
+The sidebar contains 2 sections — **Giám sát** (default) and **Báo cáo** — plus a **Nâng cao** expander for Confidence (`0.35`), IoU (`0.45`, max `0.70`), Image size (`640`), and Device (`CPU`/`GPU 0`). Uploads are processed in temporary folders and removed after each run.
 
-- **Phân tích ảnh** runs **YOLO11s** people detection on a single image, displays the annotated count and downloadable image, and includes an optional ground-truth error expander (`So sánh với số thật`).
-- **Giám sát video** follows a 4-step single-pass workflow (`src/pipeline/monitor.py`):
-  1. Upload a stationary-camera video.
-  2. Configure the counting line (horizontal/vertical, position preview, optional `start_second`/`end_second`) and optional ROI zones + `near_full_ratio` inside the ROI expander.
-  3. Run once with a single primary button and live `st.progress` bar.
-  4. Review one annotated video (Track IDs, counting line, zones, IN/OUT counter), IN/OUT metrics with optional manual ground-truth error comparison, per-zone occupancy chart & capacity alerts, and downloadable `<stem>_zones.csv` & `<stem>_alerts.csv` files.
-- **Báo cáo & đánh giá** builds a session report from analyses run through the app (`"Image / YOLO"`, `"Video Monitoring"`, plus backwards-compatible `"Line Crossing"` / `"Model Comparison"` entries); it does not load old reports from `outputs/`. Download the current session report as JSON or CSV before closing the app; session history is held in Streamlit session state.
+- **Giám sát** follows a 4-step stepper (`① Video → ② Khu vực → ③ Chạy → ④ Kết quả`) powered by `src/pipeline/monitor.py`:
+  1. **① Video:** Upload a stationary-camera video (`MP4`/`MOV`/`AVI`/`MKV`).
+  2. **② Khu vực:** Configure the counting line (`Ngang`/`Dọc`, position slider, `"xuống/phải = VÀO"`) and optional monitoring zones. Default drawing mode is **Hình chữ nhật (2 lần bấm)** alongside **Đa giác**, with a live preview showing the line and all zones, zone cards (`Sửa`/`Xóa`), a fallback normalized-coordinate input when `streamlit-image-coordinates` is absent, and an **Nâng cao: nhập/xuất cấu hình (JSON)** expander.
+  3. **③ Chạy:** Single **Chạy giám sát** button with live progress bar and elapsed processing time.
+  4. **④ Kết quả:** KPI row (`VÀO`, `RA`, `Ròng`, `Đỉnh vùng`, `Cảnh báo`), browser-playable H.264 video (`ensure_browser_playable`, BUG-006) with a **Tải video gốc** button, per-zone occupancy chart & alerts, downloadable `<stem>_zones.csv` & `<stem>_alerts.csv`, and an optional ground-truth `VÀO`/`RA` expander.
+- **Báo cáo** builds a session report from analyses run through the app (`"Video Monitoring"`, plus backwards-compatible `"Line Crossing"` / `"Image / YOLO"` entries); it does not load old reports from `outputs/`. Download the current session report as JSON or CSV before closing the app.
