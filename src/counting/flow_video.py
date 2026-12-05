@@ -72,7 +72,7 @@ def process_flow_video(
                 elapsed_seconds = perf_counter() - started_at
                 total_processing_seconds += elapsed_seconds
                 processed_frames += 1
-                _draw_flow_overlay(annotated, line_y, line_x, counts, elapsed_seconds)
+                draw_flow_overlay(annotated, line_y, line_x, counts, elapsed_seconds)
                 writer.write(annotated)
 
     return FlowVideoSummary(
@@ -87,7 +87,7 @@ def process_flow_video(
     )
 
 
-def _draw_flow_overlay(
+def draw_flow_overlay(
     image: object, line_y: int | None, line_x: int | None,
     counts: CrossingCounts, elapsed_seconds: float,
 ) -> None:
@@ -109,3 +109,6 @@ def _draw_flow_overlay(
     fps = 1.0 / elapsed_seconds if elapsed_seconds > 0 else 0.0
     cv2.putText(frame, f"Processing FPS: {fps:.1f}", (12, 140),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2, cv2.LINE_AA)
+
+
+_draw_flow_overlay = draw_flow_overlay
