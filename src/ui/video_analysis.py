@@ -172,7 +172,11 @@ def _render_zone_section(
         else:
             st.caption("Bấm lần lượt các đỉnh trên ảnh (tối thiểu 3 đỉnh) để vẽ vùng đa giác.")
 
-    # Form nhỏ thêm/cập nhật vùng
+    # Form nhỏ thêm/cập nhật vùng (áp dụng draft chờ trước khi khởi tạo widget)
+    pending_draft = st.session_state.pop("roi_pending_draft", None)
+    if pending_draft is not None:
+        st.session_state["roi_draft_name"] = pending_draft[0]
+        st.session_state["roi_draft_capacity"] = pending_draft[1]
     pending = st.session_state["roi_pending_points"]
     editing_name = st.session_state.get("editing_zone_name")
     c_name, c_cap, c_btn, c_clr = st.columns([2, 1, 1.2, 1], vertical_alignment="bottom")
@@ -192,8 +196,7 @@ def _render_zone_section(
             st.session_state["zone_config"] = config
             st.session_state["roi_pending_points"] = []
             st.session_state["roi_rect_p1"] = None
-            st.session_state["roi_draft_name"] = ""
-            st.session_state["roi_draft_capacity"] = 10
+            st.session_state["roi_pending_draft"] = ("", 10)
             st.session_state["editing_zone_name"] = None
             st.rerun()
         except ValueError as error:
@@ -218,8 +221,7 @@ def _render_zone_section(
             )
             if edit_col.button("Sửa", key=f"edit_zone_{idx}"):
                 st.session_state["editing_zone_name"] = zone["name"]
-                st.session_state["roi_draft_name"] = zone["name"]
-                st.session_state["roi_draft_capacity"] = int(zone["capacity"])
+                st.session_state["roi_pending_draft"] = (zone["name"], int(zone["capacity"]))
                 st.session_state["roi_pending_points"] = [list(pt) for pt in zone["polygon"]]
                 st.session_state["roi_rect_p1"] = None
                 st.rerun()
