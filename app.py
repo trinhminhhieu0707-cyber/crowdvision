@@ -100,24 +100,57 @@ st.markdown(
       a {
         color: #8ab4ff;
       }
+      .cv-stepper {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0.75rem 0 1.25rem;
+      }
+      .cv-step {
+        background: rgba(12, 18, 36, 0.85);
+        border: 1px solid #1c2442;
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: #c6d0e4;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .cv-step--active {
+        border-color: #e0a15a;
+        color: #f3ece0;
+      }
+      .cv-step--done {
+        border-color: #3a6b54;
+        color: #e9edf7;
+      }
+      .cv-zone-card {
+        background: rgba(12, 18, 36, 0.85);
+        border: 1px solid #1c2442;
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+      }
+      .cv-zone-card-title {
+        color: #f3ece0;
+        font-weight: 700;
+        font-size: 0.98rem;
+      }
+      .cv-zone-card-meta {
+        color: #c6d0e4;
+        font-size: 0.85rem;
+        margin-top: 2px;
+      }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 from src.ui.common import configure_sidebar
-from src.ui.dashboard import page_dashboard
-from src.ui.image_analysis import page_image_analysis
-from src.ui.video_analysis import page_video_analysis
 from src.ui.reports import page_evaluation_reports
-
+from src.ui.video_analysis import page_video_analysis
 
 page, confidence, iou, image_size, device, weights = configure_sidebar()
-if page == "Dashboard":
-    page_dashboard()
-elif page == "Phân tích ảnh":
-    page_image_analysis(device, weights, confidence, iou, image_size)
-elif page == "Giám sát video":
+if page == "Giám sát":
     page_video_analysis(device, weights, confidence, iou, image_size)
 else:
     page_evaluation_reports()
